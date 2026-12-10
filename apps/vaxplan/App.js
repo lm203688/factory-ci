@@ -76,6 +76,26 @@ export default function App() {
     })();
   }, []);
 
+  // 首次打开没有宠物档案时放一只示例犬：疫苗表与到期提醒打开就有内容
+  useEffect(() => {
+    if (!loaded || pets.length) return;
+    const demo = {
+      id: 'demo-biscuit',
+      name: 'Biscuit',
+      species: 'dog',
+      birthDate: '2022-04-12',
+      vaccines: {
+        dogCore: { lastDate: '2025-11-20', years: 3 },
+        rabies: { lastDate: '2026-02-14', years: 3 },
+        bordetella: { lastDate: '2026-05-09', years: 1 },
+      },
+      dewormLast: '2026-10-05',
+      dewormKind: 'quarterly',
+    };
+    setPets([demo]);
+    setActiveId(demo.id);
+  }, [loaded, pets.length]);
+
   useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORE_KEY, JSON.stringify({ pets, activeId })).catch(() => {});

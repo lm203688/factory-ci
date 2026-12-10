@@ -173,6 +173,21 @@ export default function App() {
     })();
   }, []);
 
+  // 首次打开没有佩戴记录时放十天示例：今日进度、九日达标率、泛黄趋势打开就有数
+  React.useEffect(() => {
+    if (!loaded || sessions.length) return;
+    const DAY = 24 * 60 * 60 * 1000;
+    const base = new Date();
+    base.setHours(21, 40, 0, 0);
+    const demo = [];
+    for (let i = 9; i >= 0; i -= 1) {
+      const start = base.getTime() - i * DAY;
+      const hours = i % 4 === 0 ? 19.5 : 22;
+      demo.push({ startMs: start, endMs: start + hours * 60 * 60 * 1000 });
+    }
+    setSessions(demo);
+  }, [loaded, sessions.length]);
+
   React.useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORE_KEY, JSON.stringify({ targetHours, plan, sessions })).catch(() => {});

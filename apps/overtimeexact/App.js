@@ -588,6 +588,41 @@ export default function App() {
     });
   }, []);
 
+  // 首次打开没有建档时放一份示例：班次表与本周工资打开就有数，用户可随时覆盖
+  React.useEffect(() => {
+    if (!ready || state.jobs.length) return;
+    const DAY = 24 * 60 * 60 * 1000;
+    const job = {
+      id: 'demo-job',
+      name: 'Night shift · warehouse',
+      rate: 28,
+      jurisdiction: 'CA',
+      workweekStart: 0,
+      differentials: { night: 2, weekend: 0 },
+      bonusPerPeriod: 150,
+      otPremiumAlreadyPaid: 0,
+      minWage: 12,
+    };
+    const now = new Date();
+    const shifts = [];
+    for (let i = 9; i >= 0; i -= 1) {
+      if (i % 5 === 2) continue;
+      const d = new Date(now.getTime() - i * DAY);
+      const iso = d.toISOString().slice(0, 10);
+      const overtime = i < 3;
+      shifts.push({
+        id: `demo-${i}`,
+        jobId: job.id,
+        date: iso,
+        start: i % 2 === 0 ? '22:00' : '18:00',
+        end: overtime ? (i % 2 === 0 ? '08:30' : '05:00') : i % 2 === 0 ? '06:30' : '02:00',
+        unpaidMinutes: 30,
+        tags: i % 2 === 0 ? ['night'] : [],
+      });
+    }
+    setState({ jobs: [job], shifts, activeJobId: job.id });
+  }, [ready, state.jobs.length]);
+
   React.useEffect(() => {
     if (ready) saveState(state);
   }, [state, ready]);

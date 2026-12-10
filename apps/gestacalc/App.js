@@ -417,6 +417,17 @@ export default function App() {
     })();
   }, []);
 
+  // 首次打开没有档案时放一份示例档案：Today 与 Timeline 两屏打开就有内容，用户可随时覆盖
+  React.useEffect(() => {
+    if (!loaded || profile) return;
+    try {
+      const demo = dueFromLMP('2026-09-01', 28);
+      setProfile({ ...demo, note: 'Sample · LMP 2026-09-01, 28-day cycle' });
+    } catch (e) {
+      // 示例档案算不出来就走空白档案
+    }
+  }, [loaded, profile]);
+
   React.useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORE_KEY, JSON.stringify({ profile })).catch(() => {});
