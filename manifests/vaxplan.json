@@ -1,0 +1,144 @@
+{
+  "slug": "vaxplan",
+  "displayName": "VaxPlan",
+  "bundleId": "com.lixing.vaxplan",
+  "category": "Health & Fitness",
+  "designSystem": "ledger",
+  "price": {
+    "usd": 3.99
+  },
+  "jobToBeDone": "犬猫主人记下已接种的疫苗与驱虫，用 AAHA/WSAVA/CAPC 公开指南的间隔规则算出下一针与下一次驱虫的正确到期日，不靠脑子记、不靠诊所短信",
+  "targetUser": "幼犬幼猫新主人、多宠家庭、繁育者与寄养家庭、经常换城市或换兽医的宠物主人",
+  "kernel": {
+    "id": "vax/vax",
+    "entry": "packages/kernel/vax/src/vax.js",
+    "test": "packages/kernel/vax/test/vax.test.js",
+    "cases": 29
+  },
+  "dataAsset": [
+    "结构化免疫间隔规则表：犬 DAP / 猫 FVRCP / FeLV / 狂犬，各自起始周龄、系列终周龄、最短与最长间隔、1 年加强、此后周期（3 年或 1 年），每条带 AAHA 2022 / WSAVA / 当地法规出处",
+    "幼年系列算法：从 6 周起按最短间隔排剂，最后一剂强制落在 16 周那天，间隔不足时合并而不是多打一针（防“14 周打完就算基础免疫”这类错算）",
+    "CAPC 幼年驱虫程序：2 周龄起每 2 周一次至 12 周，之后每月至 6 月龄，成年后季度/月度可选",
+    "日历月与闰日边界：1-31 加一个月收成 2-28/29，2-29 加一年收成 2-28，狂犬 1 年/3 年有效期按法规分支"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "Banfield Pet Hospital（Mars 旗下）Google Play",
+        "signal": "50 万+ 下载 / 4.6 星 / 2.36 万评",
+        "date": "2026-11-30"
+      },
+      {
+        "source": "PetNoter Google Play",
+        "signal": "1 万+ 下载 / 4.4 星 / 153 评，自述 Trusted by 20,000+ pet parents",
+        "date": "2026-11-30"
+      },
+      {
+        "source": "DogCat 宠物护理追踪器 Google Play",
+        "signal": "6,540 评 / 4.6 星，多平台持续在位",
+        "date": "2026-11-30"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "haven't been able to log in for a long time. Has no one been able to fix this?",
+        "source": "Banfield Pet Hospital Google Play 差评 bobocowcow222（2026-11-06）"
+      },
+      {
+        "quote": "笔记加照片、疫苗附记录文件被锁在 Pro，导出附件要付费",
+        "source": "PetNoter 应用商店页与评论归档（2026-11-30 扫描）"
+      },
+      {
+        "quote": "与第三方分享财务信息、应用活动、设备 ID，收集个人信息与财务等 6 类数据",
+        "source": "PetNoter Google Play 数据安全声明（2026-11-30 扫描）"
+      }
+    ],
+    "competitorGap": "在位者都是“云账号 + 订阅”的宠物档案本：记录能存，但不告诉你下一针该哪天数。公开指南里的间隔规则（物种、年龄、初免系列、终周龄、加强周期、当地狂犬法规）需要人来查表套用，这才是漏针和错算的来源。我们把规则表做成确定性内核：输入生日与已接种日，直接给出每一剂的窗口、下一针到期日与逾期天数，并允许一键导出给兽医看。需要说清楚的是：已抓到的差评集中在登录、订阅墙与数据分享，尚未抓到“日期算错”的原文，规则正确性是我们的推断性楔子，靠 golden 用例自证，不靠差评背书。",
+    "priceBenchmark": [
+      {
+        "app": "PetNoter",
+        "price": "免费档 + Pro 订阅（附件与导出付费）",
+        "note": "订阅墙是集中差评点，买断可正面切"
+      },
+      {
+        "app": "Banfield Pet Hospital",
+        "price": "免费但强制云账号",
+        "note": "登录故障直接把用户挡在记录之外"
+      },
+      {
+        "app": "Docket - Immunization Records",
+        "price": "免费（人类免疫记录）",
+        "note": "证明“到期表”品类有独立需求"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-09",
+    "exactHits": 0,
+    "nearHits": [
+      "Vax-App",
+      "CDC Vaccine Schedules",
+      "PocketRx - Refill Medications",
+      "Docket - Immunization Records"
+    ],
+    "note": "VaxPlan 精确同名 = 0（iTunes US，2026-12-09 实测，22 条结果逐条比对 trackName）；近似命中均为人用疫苗/处方记录，与犬猫免疫到期不同域。上线时副标题加 Pet vaccine due dates 明确物种边界，避免误认。备选 PetShot / PawVax 中 PetShot 仍为 0"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "NextVaccineIntent",
+        "parameters": [
+          "petName",
+          "vaccineCode"
+        ],
+        "utterance": "我家狗下一针疫苗什么时候打"
+      },
+      {
+        "name": "LogVaccineIntent",
+        "parameters": [
+          "petName",
+          "vaccineCode",
+          "date"
+        ],
+        "utterance": "记一下豆豆今天打了狂犬"
+      },
+      {
+        "name": "DueListIntent",
+        "parameters": [
+          "withinDays",
+          "species"
+        ],
+        "utterance": "这个月有哪些疫苗和驱虫要到期"
+      }
+    ],
+    "entities": [
+      "PetEntity",
+      "VaccineRecordEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核给出的到期日、逾期天数、规则出处转成一句人话（例如“豆豆的 DAP 最后一剂应不早于 4 月 27 日，距今还有 12 天，依据 AAHA 2022 的 16 周规则”）；禁止模型自行推免疫间隔或替代兽医判断",
+    "surfaces": [
+      "Widget：最近一条到期项与剩余天数",
+      "控制中心控件：一键记下今天接种的那一针",
+      "锁屏实时活动：到期前 7 天显示倒计时",
+      "分享面板：导出兽医可读的接种与到期清单"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：SureKeep 管证件/质保/订阅的通用到期，本款是物种×年龄×初免系列的兽医规则表；TrayExact 是佩戴时长计时；两者数据模型与规则来源完全不同，不存在同品类换皮。",
+    "duplicatesCheckedAgainst": [
+      "surekeep",
+      "trayexact",
+      "gestacalc",
+      "redoubt"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $3.99；无账号无后端无订阅；除中国大陆外全部地区；界面上注明“提醒工具，非免疫证明，遵从你的兽医”"
+  },
+  "hardware": []
+}

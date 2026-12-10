@@ -1,0 +1,18 @@
+{
+  "name": "OvertimeExact",
+  "slug": "overtimeexact",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "overtimeexact",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.overtimeexact",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false
+    }
+  }
+}

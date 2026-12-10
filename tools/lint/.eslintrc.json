@@ -1,0 +1,19 @@
+{
+  "root": true,
+  "env": { "es2022": true, "browser": true, "node": true },
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "module",
+    "ecmaFeatures": { "jsx": true }
+  },
+  "plugins": ["react", "react-hooks"],
+  "rules": {
+    "no-undef": "error",
+    "react/jsx-no-undef": "error",
+    "react/jsx-uses-vars": "error",
+    "react-hooks/rules-of-hooks": "error"
+  },
+  "globals": {
+    "__DEV__": "readonly"
+  }
+}

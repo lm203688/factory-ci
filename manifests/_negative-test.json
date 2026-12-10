@@ -1,0 +1,16 @@
+{
+  "slug": "quickcalc",
+  "displayName": "QuickCalc",
+  "bundleId": "com.lixing.quickcalc",
+  "category": "Utilities",
+  "designSystem": "lite",
+  "price": { "usd": 0 },
+  "jobToBeDone": "万能计算工具箱，什么都能算",
+  "targetUser": "所有人",
+  "kernel": { "entry": "packages/kernel/payroll/src/overtime.js", "test": "packages/kernel/payroll/test/overtime.test.js", "cases": 5 },
+  "dataAsset": [],
+  "marketEvidence": { "demandSignals": [], "painPoints": [], "competitorGap": "", "priceBenchmark": [] },
+  "nameCheck": { "date": "", "exactHits": 3 },
+  "aiSurfaces": { "intents": [{ "name": "OpenApp", "parameters": [] }], "entities": [], "spotlight": false, "foundationModels": "", "surfaces": [] },
+  "redLines": { "sameness": "无", "noAccount": true, "noBackend": false, "noSubscription": true, "excludedTerritories": [] }
+}

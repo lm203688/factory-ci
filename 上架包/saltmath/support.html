@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support &amp; FAQ — SaltMath</title>
+<style>
+  :root{--ink:#16213a;--sub:#5b6478;--line:#e6e9f0;--brand:#1e3a8a;--bg:#f6f8fc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+  header{padding:40px 0 8px}
+  header a{color:var(--sub);text-decoration:none;font-size:14px}
+  h1{font-size:26px;margin:12px 0 4px;letter-spacing:-.01em}
+  .meta{color:var(--sub);font-size:13px;margin:0 0 24px}
+  main{padding-bottom:48px}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+  h2{font-size:17px;margin:0 0 10px}
+  .qa{margin:16px 0}.qa h3{font-size:15px;margin:0 0 6px}.qa p{margin:0;color:#2b3348}
+  ul{margin:0;padding-left:20px}li{margin:7px 0}
+  a{color:var(--brand)}
+  .note{font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a href="index.html">← SaltMath</a>
+<h1>Support &amp; FAQ</h1>
+<p class="meta">Reef dosing, water change and salinity math in grams</p>
+</header>
+<main>
+<section>
+<h2>Contact</h2>
+<p>Email: <a href="mailto:463102527@qq.com">463102527@qq.com</a></p>
+<p>In the app, open <strong>Settings → Feedback</strong> to compose a message in your system mail app. The app writes a draft and uploads nothing until you send it yourself.</p>
+</section>
+
+<section>
+<h2>Quick facts</h2>
+<ul>
+<li><strong>Platform:</strong> iPhone and iPad; Apple ecosystem only. Not on Android or web.</li>
+<li><strong>Language:</strong> English only.</li>
+<li><strong>Regions:</strong> all overseas App Store regions except mainland China.</li>
+<li><strong>Data posture:</strong> local-first; no account, no backend, no analytics SDK.</li>
+<li><strong>Pricing:</strong> one-time purchase at $4.99. No subscription, no in-app purchase.</li>
+</ul>
+</section>
+
+<section>
+<h2>What it does</h2>
+<ul>
+<li>Stoichiometric equivalents for bicarbonate, carbonate, calcium chloride and magnesium salts.</li>
+<li>dKH, meq/L and ppm CaCO3 convert both ways.</li>
+<li>Water-change dilution solved in both directions.</li>
+<li>Salinity correction by proportional drain or salt addition, with split dosing.</li>
+</ul>
+</section>
+
+<section>
+<h2>Frequently asked questions</h2>
+<div class="qa">
+<h3>How is a dose calculated?</h3>
+<p>From the compound's equivalent weight and your tank volume: sodium bicarbonate 84.007 mg per meq, sodium carbonate 53.0, calcium chloride dihydrate 147.01 per 40.08 of calcium, magnesium chloride hexahydrate 203.30 per 24.305 of magnesium. The result names the equivalent it used.</p>
+</div>
+<div class="qa">
+<h3>Can it tell me how much water to change?</h3>
+<p>Yes. Enter the current and target reading and it returns the fraction to replace, using new = old x (1-f) + source x f so a non-zero replacement value is handled rather than ignored.</p>
+</div>
+<div class="qa">
+<h3>How does salinity correction work?</h3>
+<p>Too high: drain a fraction equal to 1 minus current over target. Too low: add salt at roughly 1 g per litre per ppt. Both carry a note to prefer a water change first when the gap is large.</p>
+</div>
+<div class="qa">
+<h3>Why does it split the dose?</h3>
+<p>A single large addition can spike concentration locally. The app breaks a dose into capped steps and can put the next step on a Live Activity, so you do not pour it all at once.</p>
+</div>
+<div class="qa">
+<h3>Does it store my tank readings?</h3>
+<p>Only if you save them, and only on device. There is no account, no backend, no record limit and no subscription.</p>
+</div>
+</section>
+
+<section>
+<h2>Known limits</h2>
+<p>SaltMath is a calculator. It does not replace reagent instructions or a biologist's judgement.</p>
+<p class="note">Last updated: December 10, 2026</p>
+</section>
+</main>
+</div>
+</body>
+</html>

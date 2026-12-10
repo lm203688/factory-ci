@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support &amp; FAQ — BakeMath</title>
+<style>
+  :root{--ink:#16213a;--sub:#5b6478;--line:#e6e9f0;--brand:#1e3a8a;--bg:#f6f8fc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+  header{padding:40px 0 8px}
+  header a{color:var(--sub);text-decoration:none;font-size:14px}
+  h1{font-size:26px;margin:12px 0 4px;letter-spacing:-.01em}
+  .meta{color:var(--sub);font-size:13px;margin:0 0 24px}
+  main{padding-bottom:48px}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+  h2{font-size:17px;margin:0 0 10px}
+  .qa{margin:16px 0}.qa h3{font-size:15px;margin:0 0 6px}.qa p{margin:0;color:#2b3348}
+  ul{margin:0;padding-left:20px}li{margin:7px 0}
+  a{color:var(--brand)}
+  .note{font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a href="index.html">← BakeMath</a>
+<h1>Support &amp; FAQ</h1>
+<p class="meta">Sourdough timing from dough temperature and grams from any target weight</p>
+</header>
+<main>
+<section>
+<h2>Contact</h2>
+<p>Email: <a href="mailto:463102527@qq.com">463102527@qq.com</a></p>
+<p>In the app, open <strong>Settings → Feedback</strong> to compose a message in your system mail app. The app writes a draft and uploads nothing until you send it yourself.</p>
+</section>
+
+<section>
+<h2>Quick facts</h2>
+<ul>
+<li><strong>Platform:</strong> iPhone and iPad; Apple ecosystem only. Not on Android or web.</li>
+<li><strong>Language:</strong> English only.</li>
+<li><strong>Regions:</strong> all overseas App Store regions except mainland China.</li>
+<li><strong>Data posture:</strong> local-first; no account, no backend, no analytics SDK.</li>
+<li><strong>Pricing:</strong> one-time purchase at $3.99. No subscription, no in-app purchase.</li>
+</ul>
+</section>
+
+<section>
+<h2>What it does</h2>
+<ul>
+<li>Q10 model: rate doubles per 10 C, anchored at 26 C for 5 hours.</li>
+<li>Cold retard and starter peak windows computed, not estimated.</li>
+<li>Desired dough temperature solved for water temperature, friction included.</li>
+<li>Baker's percentages converted to grams for any target dough weight.</li>
+</ul>
+</section>
+
+<section>
+<h2>Frequently asked questions</h2>
+<div class="qa">
+<h3>How does temperature change the time?</h3>
+<p>The Q10 model doubles the fermentation rate for every 10 C rise, anchored at 26 C for 5 hours: 16 C becomes about 10 hours, 36 C about 2.5. The app returns both the duration and the clock time it ends.</p>
+</div>
+<div class="qa">
+<h3>What about cold retard overnight?</h3>
+<p>At 4 C the 5-hour reference stretches to roughly 23 hours, which is how shape-tonight-bake-tomorrow becomes a schedule rather than a guess. Folds and the shape are placed against that window.</p>
+</div>
+<div class="qa">
+<h3>How is water temperature calculated?</h3>
+<p>Desired dough temperature times three, minus flour temperature, minus room temperature, minus the friction factor: 0 for hand mixing and 13 C for a stand mixer. A negative result is reported as an error instead of being used.</p>
+</div>
+<div class="qa">
+<h3>Can it scale a recipe to a target weight?</h3>
+<p>Yes. Flour is 100 percent with water, salt and starter in proportion, and the reverse solve gives grams for a target dough weight: 1000 g yields 507.6 g flour, 380.7 g water, 10.2 g salt and 101.5 g starter.</p>
+</div>
+<div class="qa">
+<h3>Does it check whether my dough is ready?</h3>
+<p>No. It does not photograph or score a starter and does not replace the poke test. It computes timing and formulas; the judgement stays with you.</p>
+</div>
+</section>
+
+<section>
+<h2>Known limits</h2>
+<p>BakeMath is arithmetic for timing and formulas. It assumes an active starter and a stable dough temperature.</p>
+<p class="note">Last updated: December 10, 2026</p>
+</section>
+</main>
+</div>
+</body>
+</html>

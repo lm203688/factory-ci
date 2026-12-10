@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support &amp; FAQ — ZoneExact</title>
+<style>
+  :root{--ink:#16213a;--sub:#5b6478;--line:#e6e9f0;--brand:#1e3a8a;--bg:#f6f8fc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+  header{padding:40px 0 8px}
+  header a{color:var(--sub);text-decoration:none;font-size:14px}
+  h1{font-size:26px;margin:12px 0 4px;letter-spacing:-.01em}
+  .meta{color:var(--sub);font-size:13px;margin:0 0 24px}
+  main{padding-bottom:48px}
+  section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 16px}
+  h2{font-size:17px;margin:0 0 10px}
+  .qa{margin:16px 0}.qa h3{font-size:15px;margin:0 0 6px}.qa p{margin:0;color:#2b3348}
+  ul{margin:0;padding-left:20px}li{margin:7px 0}
+  a{color:var(--brand)}
+  .note{font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a href="index.html">← ZoneExact</a>
+<h1>Support &amp; FAQ</h1>
+<p class="meta">Recurring meetings across time zones, through daylight saving</p>
+</header>
+<main>
+<section>
+<h2>Contact</h2>
+<p>Email: <a href="mailto:463102527@qq.com">463102527@qq.com</a></p>
+<p>In the app, open <strong>Settings → Feedback</strong> to compose a message in your system mail app. The app writes a draft and uploads nothing until you send it yourself.</p>
+</section>
+
+<section>
+<h2>Quick facts</h2>
+<ul>
+<li><strong>Platform:</strong> iPhone and iPad; Apple ecosystem only. Not on Android or web.</li>
+<li><strong>Language:</strong> English only.</li>
+<li><strong>Regions:</strong> all overseas App Store regions except mainland China.</li>
+<li><strong>Data posture:</strong> local-first; no account, no backend, no analytics SDK.</li>
+<li><strong>Pricing:</strong> one-time purchase at $3.99. No subscription, no in-app purchase.</li>
+</ul>
+</section>
+
+<section>
+<h2>What it does</h2>
+<ul>
+<li>Recurring meetings hold local wall clock while UTC moves with the season.</li>
+<li>DST gaps shift forward, ambiguous hours resolve to the earlier occurrence.</li>
+<li>Abbreviations (CST/IST/BST/AST/GST/PST) return candidates instead of guessing.</li>
+<li>Overlap windows per day, a widget, a Control Center control, share-sheet output.</li>
+</ul>
+</section>
+
+<section>
+<h2>Frequently asked questions</h2>
+<div class="qa">
+<h3>How is this different from a time zone converter?</h3>
+<p>A converter answers one moment. ZoneExact keeps a recurring meeting on your local wall clock and moves UTC underneath it, so a weekly 9:00 call does not slip an hour after a daylight saving switch.</p>
+</div>
+<div class="qa">
+<h3>What happens at a daylight saving edge?</h3>
+<p>A wall clock that does not exist in spring is shifted forward to the first valid minute. An hour that occurs twice in autumn resolves to the earlier occurrence. Both choices are stated in the result instead of applied invisibly.</p>
+</div>
+<div class="qa">
+<h3>Why does it ask about abbreviations?</h3>
+<p>Because CST can be China Standard Time, Central Standard Time or Cuba Standard Time, and IST can be India, Israel or Ireland. The app lists the candidates with country codes and asks you to pick, rather than assuming one.</p>
+</div>
+<div class="qa">
+<h3>Can I share the result?</h3>
+<p>Yes. The share sheet produces a block with each participant's local time and the UTC offset in force that day, which you can paste into an invite or a chat. It does not send invites or read anyone's calendar.</p>
+</div>
+<div class="qa">
+<h3>Does it need an account?</h3>
+<p>No. Cities and meetings are stored on device; there is no sync backend, no subscription and no analytics.</p>
+</div>
+</section>
+
+<section>
+<h2>Known limits</h2>
+<p>Offsets come from the IANA database bundled with the system. A government changing its rules at short notice appears on the next system update.</p>
+<p class="note">Last updated: December 10, 2026</p>
+</section>
+</main>
+</div>
+</body>
+</html>
