@@ -1,0 +1,28 @@
+{
+  "name": "GestaCalc",
+  "slug": "gestacalc",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "gestacalc",
+  "userInterfaceStyle": "light",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.gestacalc",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false
+    }
+  },
+  "plugins": [
+    "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Latest result"
+      }
+    ]
+  ]
+}

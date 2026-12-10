@@ -1,0 +1,148 @@
+{
+  "slug": "bakemath",
+  "displayName": "BakeMath",
+  "bundleId": "com.lixing.bakemath",
+  "category": "Food & Drink",
+  "designSystem": "lite",
+  "price": {
+    "usd": 3.99
+  },
+  "jobToBeDone": "酸面包家庭烘焙者按面团温度算出主发酵、冷藏发酵、折叠与喂种的确切时间点，并按目标面团重量换算水盐种克数，不靠“大概几小时”",
+  "targetUser": "家庭酸面包烘焙者、小型面包工作室、刚入门但已开始记录温度与时间的烘焙爱好者",
+  "kernel": {
+    "id": "bake/bake",
+    "entry": "packages/kernel/bake/src/bake.js",
+    "test": "packages/kernel/bake/test/bake.test.js",
+    "cases": 33
+  },
+  "dataAsset": [
+    "Q10 温度模型：发酵速率每升高 10 °C 翻倍（Q10=2），26 °C / 5 h 为参考点，任意温度双向换算时长（16 °C → 10 h、36 °C → 2.5 h）",
+    "起种峰值与冷藏发酵：4 °C 下 5 h 基准拉长到 22.97 h，直接支撑“今晚整形、明早烤”的规划",
+    "面温（DDT）公式：水温 = 3×目标面温 − 面粉温 − 室温 − 摩擦项（手揉 0 / 厨师机 13 °C），负值抛错不硬算",
+    "烘焙百分比与反推：面粉 100%，水/盐/种按比例；给定目标总面团重量反解各料克数（1000 g → 粉 507.6 / 水 380.7 / 盐 10.2 / 种 101.5）"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "Loaflo: Sourdough Starter",
+        "signal": "595 评 / 4.69 星，主打 AI 扫描起种",
+        "date": "2026-12-09"
+      },
+      {
+        "source": "Rise: Baking & Bread Recipes",
+        "signal": "338 评 / 4.87 星，含起种提醒",
+        "date": "2026-12-09"
+      },
+      {
+        "source": "Kneady: Bread & Baking Recipes",
+        "signal": "736 评 / 4.8 星，配方库型产品",
+        "date": "2026-12-09"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "You literally only get one scan, everything else is locked behind paywalls.",
+        "source": "Loaflo App Store 1 星评论（2026-12 抓取）"
+      },
+      {
+        "quote": "Paid $40 for features that don't work... The schedule recipe / plan a bake function is also broken. Nothing is submitted or saved, so every detail has to be entered manually.",
+        "source": "Loaflo App Store 1 星评论（2026-12 抓取）"
+      },
+      {
+        "quote": "I just purchased yesterday and have yet to receive notification alarms for feeding my starter.",
+        "source": "Rise App Store 1 星评论（2026-12 抓取）"
+      },
+      {
+        "quote": "I'm not paying 6 dollars weekly",
+        "source": "Loaflo App Store 1 星评论（2026-12 抓取）"
+      }
+    ],
+    "competitorGap": "在位者把“帮你判断发好了没有”做成 AI 拍照打分 + 订阅：一次扫描就收费、扫描结果对霉变起种照样打高分、排期功能存不进去、喂种提醒不发。我们不碰拍照识别，只做算术：温度换算时长、起种峰值、冷藏窗口、面温水温、按目标重量配料。一次性买断、无账号、不限次数。需要说清楚：抓到的差评指向订阅墙与功能失效，没有一条直接说“时间算错了”，确定性计时是我们的推断性楔子，靠 33 条用例自证。",
+    "priceBenchmark": [
+      {
+        "app": "Loaflo: Sourdough Starter",
+        "price": "订阅（差评提到 $6/周、$40 一次）",
+        "note": "订阅墙与扫描失效是全部一星来源"
+      },
+      {
+        "app": "Rise: Baking & Bread Recipes",
+        "price": "免费 + 内购",
+        "note": "起种提醒存在但不发通知"
+      },
+      {
+        "app": "Kneady: Bread & Baking Recipes",
+        "price": "免费 + 订阅",
+        "note": "配方库路线，不含温度计时"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-09",
+    "exactHits": 0,
+    "nearHits": [
+      "Math Drills Lite",
+      "GogoMath: Build Math Skills",
+      "Bake it"
+    ],
+    "note": "BakeMath 精确同名 = 0（iTunes US，2026-12-09 实测，24 条结果逐条比对 trackName）；近似命中为数学学习类。已占用不可用：ProofClock / StarterClock（精确同名各 1 款）、ProofTime（已有 ProofTime: Sourdough Timer 同楔子）"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "ProofTimeIntent",
+        "parameters": [
+          "baseHours",
+          "baseTempC",
+          "doughTempC"
+        ],
+        "utterance": "我的面团 26 度要发 5 小时，现在 30 度要发多久"
+      },
+      {
+        "name": "StarterPeakIntent",
+        "parameters": [
+          "kitchenTempC"
+        ],
+        "utterance": "厨房 22 度，起种多久到峰值"
+      },
+      {
+        "name": "DDTIntent",
+        "parameters": [
+          "targetDoughTempC",
+          "flourTempC",
+          "roomTempC",
+          "mixer"
+        ],
+        "utterance": "目标面温 24 度，面粉 22 度，室温 22 度，用厨师机，水要多凉"
+      }
+    ],
+    "entities": [
+      "BakeEntity",
+      "StarterFeedEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核给出的时长、时钟点、水温转成一句人话（例如“30 °C 下主发酵约 3.8 小时，18:30 前完成第一次折叠”）；禁止模型自行估算发酵状态或替代指压判断",
+    "surfaces": [
+      "Widget：当前阶段剩余时间与下一次折叠",
+      "控制中心控件：一键换算“换温度要发多久”",
+      "锁屏实时活动：主发酵倒计时，到点提醒折叠",
+      "快捷指令：把今天的配方按目标面团重量换算并写入备忘录"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：GestaCalc 算孕周、OvertimeExact 算薪资、SaltMath 算溶液克数；本款算发酵时长与配方比例，数据模型是面团温度/阶段/配方，不是日期、班次或缸体。",
+    "duplicatesCheckedAgainst": [
+      "gestacalc",
+      "overtimeexact",
+      "saltmath",
+      "trayexact",
+      "vaxplan"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $3.99；无账号无后端无订阅、不限制计算次数、不提供拍照识别；除中国大陆外全部地区"
+  }
+}

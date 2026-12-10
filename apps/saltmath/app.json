@@ -1,0 +1,28 @@
+{
+  "name": "SaltMath",
+  "slug": "saltmath",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "saltmath",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.saltmath",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false
+    }
+  },
+  "plugins": [
+    "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Latest result"
+      }
+    ]
+  ]
+}

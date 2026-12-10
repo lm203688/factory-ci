@@ -1,0 +1,130 @@
+{
+  "slug": "gestacalc",
+  "displayName": "GestaCalc",
+  "bundleId": "com.lixing.gestacalc",
+  "category": "Medical",
+  "designSystem": "ledger",
+  "price": {
+    "usd": 4.99
+  },
+  "jobToBeDone": "备孕与孕早期的家庭，用四种 dating 方法算出一个经得起医生核对的预产期，并随时看到当前孕周与 ACOG 分界",
+  "targetUser": "刚确认怀孕、拿到 LMP 或 IVF 移植日或超声报告的人；被 Flo 的订阅墙与隐私问题劝退的用户",
+  "kernel": {
+    "id": "gestation/edd",
+    "entry": "packages/kernel/gestation/src/gestation.js",
+    "test": "packages/kernel/gestation/test/gestation.test.js",
+    "cases": 30
+  },
+  "dataAsset": [
+    "四种 dating 方法公式表：Naegele（含周期校正）、受孕日 +266、IVF day3 +263 / day5 +261、超声（含 Hadlock CRL 公式）",
+    "ACOG 分界表：24w 可存活、37w early-term、39w full-term、41w0d late-term、42w0d post-term，逐条对应天数阈值",
+    "方法冲突判定表：相差 ≤3 天一致、4–7 天复核、>7 天以早期超声为准"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "Google Play「Flo 经期与孕期追踪」",
+        "signal": "4.9 星 / 518 万条评分（GP 分级显示值）",
+        "date": "2026-12-07"
+      },
+      {
+        "source": "App Store「Flo」与一批预产期工具（My Bump / 9 Months / babyloos / Due Date Calculator）",
+        "signal": "Flo iOS 4.8 / 48,689 评；同类预产期 App 多款长期在架",
+        "date": "2026-12-07"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "实测 50 款主流在线预产期计算器，38 款可测中有 6 款算出错误预产期或错误孕周、4 款根本不能用，多数误差一天——而 ACOG 把 late-term 定在 41w0d、post-term 定在 42w0d，差一天就移动了每一条分界线",
+        "source": "obmd.com 公开检测（2026-10），单一作者检测，作痛点信号"
+      },
+      {
+        "quote": "换手机时误点了 Google 账号登录，之后无法返回，原来的记录都找不回来",
+        "source": "Flo Google Play 1–2 星评论（2026-12-07 归档）"
+      },
+      {
+        "quote": "每次打开要关掉 3–4 个弹窗，只是想看日历却被要求先浏览年度订阅折扣",
+        "source": "Flo iOS 评测汇总（iosappgallery，2026-12-07 采集）"
+      }
+    ],
+    "competitorGap": "在位者把“离线无账号”当卖点，但真正的缺口是日期边界：Naegele 不校正周期、IVF 移植日按 LMP 硬推、超声孕周与孕周日历对不上，差一天就把 41w/42w 分界挪了。我们做四方法 + 冲突判定 + ACOG 边界，一个 App 内完成从日期到分界的闭环。",
+    "priceBenchmark": [
+      {
+        "app": "Flo",
+        "price": "订阅制（年付）",
+        "note": "免费档带广告与弹窗，隐私争议后被 FTC 和解"
+      },
+      {
+        "app": "9 Months",
+        "price": "一次性解锁 Pro",
+        "note": "买断可行已被验证"
+      },
+      {
+        "app": "babyloos Due Date Calculator",
+        "price": "去广告内购",
+        "note": "工具型低价买断"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-07",
+    "exactHits": 0,
+    "nearHits": [],
+    "note": "DueMath / GestaDate / EDDMath / DueRight / GestaCheck 均 0（iTunes US 实测）"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "DueDateIntent",
+        "parameters": [
+          "lmp",
+          "cycleLength"
+        ],
+        "utterance": "末次月经十二月一号，周期三十五天，预产期是哪天"
+      },
+      {
+        "name": "GestationalAgeIntent",
+        "parameters": [
+          "dueDate",
+          "onDate"
+        ],
+        "utterance": "预产期十月八号，今天多少周了"
+      },
+      {
+        "name": "IvfDueIntent",
+        "parameters": [
+          "transferDate",
+          "embryoDay"
+        ],
+        "utterance": "一月二十号移植的第五天囊胚，预产期算一下"
+      }
+    ],
+    "entities": [
+      "PregnancyEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只解释四种方法为何给出不同日期、以及当前处于哪个 ACOG 分界；不生成任何医疗建议、不推测胎儿状况",
+    "surfaces": [
+      "Lock Screen Widget：当前孕周 + 距预产期天数",
+      "控制中心控件：今日孕周",
+      "分享面板接收：把超声报告截图拖进来读孕周（v1 手输，OCR 进 P1）"
+    ]
+  },
+  "redLines": {
+    "sameness": "与 SureKeep（证件与质保到期）只共享“日期”这个字面，语义完全不同：这里是产科 dating 与孕周边界，输入是 LMP/移植日/CRL，输出是孕周与分界；与 OvertimeExact 的工时规则引擎无任何数据模型重叠。",
+    "duplicatesCheckedAgainst": [
+      "surekeep",
+      "overtimeexact",
+      "vehiclevault",
+      "partfit",
+      "tidemath"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $4.99；无账号无后端无订阅；除中国大陆外全部地区"
+  }
+}
