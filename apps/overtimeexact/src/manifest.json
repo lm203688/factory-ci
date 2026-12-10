@@ -1,0 +1,137 @@
+{
+  "slug": "overtimeexact",
+  "displayName": "OvertimeExact",
+  "bundleId": "com.lixing.overtimeexact",
+  "category": "Business",
+  "designSystem": "dense",
+  "price": {
+    "usd": 6.99
+  },
+  "jobToBeDone": "按时计薪的护士、仓储与零工人员，用本机规则引擎算准每班应得工资，并拿工资单逐项查出少付",
+  "targetUser": "美国按时计薪的护士、仓储/零售班次工、零工；被订阅墙挡住的工时记录用户",
+  "kernel": {
+    "id": "payroll/overtime",
+    "entry": "packages/kernel/payroll/src/overtime.js",
+    "test": "packages/kernel/payroll/test/overtime.test.js",
+    "cases": 48
+  },
+  "dataAsset": [
+    "联邦 40h + 加州日/第 7 天 + 8/80 医院 + 内华达 + 阿拉斯加 + 科罗拉多 + 自定义，7 套辖区规则表，逐条对应 DOL Fact Sheet 条目",
+    "加权常规费率（regular rate）算法：夜班/周末津贴与非自由裁量奖金按分钟摊入，非按基本时薪",
+    "跨午夜班次按当地周起始日拆分，48 条 golden 用例锁定边界"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "Google Play「Time Clock: Work Time Tracker」(Time Squared)",
+        "signal": "10 万+ 下载 / 24.8K 评分",
+        "date": "2026-12-07"
+      },
+      {
+        "source": "App Store HoursTracker / Shift Calendar / ShiftJuggler / WorkShift 多款在架",
+        "signal": "工时排班品类长期多款在位，10K+ 至百万级用户",
+        "date": "2026-12-07"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "很多 App 和电子表格用基本工资率算加班费，结果就少算了——regular rate 应含奖金/提成/津贴（29 CFR Part 778 / DOL Fact Sheet #56A）",
+        "source": "CalculatorAI 产品页 + DOL 公开规则解读（2026-12-07 采集）"
+      },
+      {
+        "quote": "我买的终身会员，换了手机信息不同步",
+        "source": "Shift Calendar 1–2 星评论（2026-12-07 归档）"
+      },
+      {
+        "quote": "免费版只有 3 份工作 / 21 天历史，Premium 要 $4.99/月或 $29.99/年",
+        "source": "HoursTracker 免费档限制（App Store 商品页）"
+      }
+    ],
+    "competitorGap": "在位者算错的是“该用哪个费率”这一层：按基本时薪而非加权常规费率；我们把夜班/周末津贴与奖金摊进费率再算，并提供工资单逐项对账（应得 vs 实付），别人只给总工时。",
+    "priceBenchmark": [
+      {
+        "app": "HoursTracker",
+        "price": "$4.99/月 或 $29.99/年",
+        "note": "订阅；免费档 3 份工作、21 天历史"
+      },
+      {
+        "app": "Supershift",
+        "price": "$3.99/月",
+        "note": "订阅墙"
+      },
+      {
+        "app": "WorkShift",
+        "price": "订阅解锁无限档案与 PDF",
+        "note": "功能墙"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-07",
+    "exactHits": 0,
+    "nearHits": [],
+    "note": "ShiftPay / PayShift / TimeOverlap 已占用；ShiftMath / ShiftAudit / RegularRate / ShiftWage 均 0"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "LogShiftIntent",
+        "parameters": [
+          "job",
+          "start",
+          "end",
+          "unpaidBreakMinutes",
+          "nightHours"
+        ],
+        "utterance": "给夜班记 22 点到 6 点半，扣半小时无薪休息"
+      },
+      {
+        "name": "CheckPayIntent",
+        "parameters": [
+          "job",
+          "periodStart",
+          "periodEnd"
+        ],
+        "utterance": "算我这期该拿多少工资"
+      },
+      {
+        "name": "AuditPaycheckIntent",
+        "parameters": [
+          "job",
+          "periodStart",
+          "grossPaid"
+        ],
+        "utterance": "工资单税前一小时 880，帮我查少付多少"
+      }
+    ],
+    "entities": [
+      "ShiftEntity",
+      "JobEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只做“为什么差额是这些”的自然语言解释，输入是内核已算出的结构化数字；禁止模型自行生成或修改金额",
+    "surfaces": [
+      "Widget：下一发薪日应得总额",
+      "控制中心控件：开始/结束记班",
+      "Live Activity：本班计时与加班触发点（第 40 小时）",
+      "分享面板接收：把工资单截图/PDF 拖进来直接对账"
+    ]
+  },
+  "redLines": {
+    "sameness": "与 SiteMath/HVAC/PartFit 的动作链完全不同：那些是几何与表格查值，本款是劳动法规费率的时序累计与工资单差额核对，数据模型是工作/班次/工资单，不是部件与尺寸。",
+    "duplicatesCheckedAgainst": [
+      "sitemath",
+      "hvacfield",
+      "partfit",
+      "pilotcalc",
+      "roadproof"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $6.99；无账号无后端无订阅；除中国大陆外全部地区"
+  }
+}

@@ -1,0 +1,62 @@
+name: aios-compile
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ios:
+    name: Prebuild + compile iOS simulator
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          sw_vers
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Diagnose + assert aios native modules are autolinked
+        run: |
+          echo "--- node_modules entries ---"
+          ls -la node_modules | grep -iE "aios|applemf" || echo "NO SYMLINK FOR aios-shared/applemf"
+          echo "--- autolinking search ---"
+          npx expo-modules-autolinking search --platform ios > /tmp/search.txt 2>&1 || true
+          head -40 /tmp/search.txt
+          echo "--- assert ---"
+          grep -qE "aios-shared" /tmp/search.txt || { echo "::error::aios-shared not discovered by autolinking"; exit 1; }
+          grep -qE "applemf" /tmp/search.txt || { echo "::error::applemf not discovered by autolinking"; exit 1; }
+          echo "aios native layer discovered"
+
+      - name: Prebuild iOS project
+        run: npx expo prebuild --platform ios --clean --non-interactive
+
+      - name: Compile for simulator (no signing)
+        run: |
+          set +e
+          cd ios
+          WORKSPACE=$(ls -d *.xcworkspace | head -1)
+          echo "workspace=$WORKSPACE"
+          xcodebuild build \
+            -workspace "$WORKSPACE" -scheme "${WORKSPACE%.xcworkspace}" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1
+          STATUS=$?
+          echo "--- errors ---"
+          grep -E "error:|BUILD FAILED" /tmp/build.log | head -40 || true
+          echo "--- tail ---"
+          tail -25 /tmp/build.log
+          exit $STATUS
+
+      - name: Kernel tests
+        run: node --test test/overtime.test.js test/dates.test.js
