@@ -6,8 +6,6 @@ on:
       slugs:
         description: "comma separated slugs, or all"
         default: all
-  push:
-    branches: [main]
 
 jobs:
   plan:
@@ -53,6 +51,19 @@ jobs:
         working-directory: examples/${{ matrix.slug }}
         run: node --test test/*.test.js
 
+      - name: Icon sanity (1024, no alpha)
+        working-directory: examples/${{ matrix.slug }}
+        run: |
+          python3 - <<'PY'
+          import struct
+          d = open("assets/icon.png", "rb").read()
+          w, h = struct.unpack(">II", d[16:24])
+          ctype = d[25]
+          assert (w, h) == (1024, 1024), (w, h)
+          assert ctype == 2, f"color type {ctype} (2 = truecolor without alpha)"
+          print("icon ok", w, h, "colour type", ctype)
+          PY
+
       - name: Install JS deps
         working-directory: examples/${{ matrix.slug }}
         run: npm install --no-audit --no-fund
@@ -65,23 +76,13 @@ jobs:
         working-directory: examples/${{ matrix.slug }}/ios
         run: pod install --repo-update
 
-      - name: Icon sanity (no alpha, 1024)
-        working-directory: examples/${{ matrix.slug }}
-        run: |
-          python3 - <<'PY'
-          from PIL import Image
-          im = Image.open("assets/icon.png")
-          assert im.size == (1024, 1024), im.size
-          assert im.mode in ("RGB",), im.mode
-          print("icon ok", im.size, im.mode)
-          PY
-
       - name: Build for simulator
         working-directory: examples/${{ matrix.slug }}
         run: |
           set -o pipefail
           WS=$(ls ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
+          echo "workspace=$WS scheme=$SCHEME"
           xcodebuild build \
             -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
@@ -95,7 +96,7 @@ jobs:
           APP=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name "*.app" | head -1)
           echo "app=$APP"
           mkdir -p "$RUNNER_TEMP/out"
-          [ -n "$APP" ] && cp -R "$APP" "$RUNNER_TEMP/out/" && du -sh "$APP"
+          if [ -n "$APP" ]; then cp -R "$APP" "$RUNNER_TEMP/out/"; du -sh "$APP"; plutil -p "$APP/Info.plist" | grep -Ei 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion' || true; fi
 
       - uses: actions/upload-artifact@v4
         if: always()
