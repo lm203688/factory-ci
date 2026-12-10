@@ -2,10 +2,13 @@
 # -*- coding: utf-8 -*-
 """Inject a screenshot tour into apps/<slug>/App.js.
 
-The app cycles its bottom tabs on a timer so a headless simulator capture
-loop can photograph every screen without tapping. Guarded by the presence of
-the CI marker file `--shot-tour` argument? No: the patch is applied only in CI
-on a throwaway checkout, never in the shipped project.
+The app cycles its bottom tabs on a timer so a headless simulator capture loop
+can photograph every screen without tapping. Applied only on a throwaway CI
+checkout, never in the shipped project.
+
+Handles both styles used across the factory apps:
+  * `const [tab, setTab] = React.useState('x')` / `useState('x')`
+  * tab arrays keyed by `id:` (TABS) or by `key:` (tabs)
 """
 import json
 import re
@@ -15,25 +18,43 @@ from pathlib import Path
 app = Path(sys.argv[1]) / "App.js"
 src = app.read_text(encoding="utf-8")
 
-m = re.search(r"const \[tab, setTab\] = React\.useState\('([^']+)'\);", src)
+m = re.search(r"const \[tab, setTab\] = (?:React\.)?useState\('([^']+)'\);", src)
 if not m:
     print("no tab state found in", app)
     sys.exit(1)
 
 initial = m.group(1)
+
+# 1) prefer the tab array defined by the app itself
 ids = []
-for hit in re.finditer(r"\{\s*id:\s*'([^']+)'", src):
-    v = hit.group(1)
-    if v not in ids:
-        ids.append(v)
-if initial not in ids:
-    ids.insert(0, initial)
-ids = ids[:8]
+arr = re.search(r"const (?:TABS|tabs)\s*=\s*\[(.*?)\n\s*\];", src, re.S)
+if arr:
+    body = arr.group(1)
+    for hit in re.finditer(r"(?:id|key)\s*:\s*'([^']+)'", body):
+        if hit.group(1) not in ids:
+            ids.append(hit.group(1))
+
+# 2) fall back to ids declared after the tab state (screen tables, pickers)
+if not ids:
+    tail = src[m.end():]
+    for hit in re.finditer(r"\{\s*id:\s*'([^']+)'", tail):
+        if hit.group(1) not in ids:
+            ids.append(hit.group(1))
+
+if initial in ids:
+    ids.remove(initial)
+ids = [initial] + ids[:7]
+
+if len(ids) < 2:
+    print("no tab ids to tour in", app)
+    sys.exit(1)
+
+helper = "useEffect" if re.search(r"import React,\s*\{[^}]*useEffect", src) else "React.useEffect"
 
 block = (
-    "\nReact.useEffect(() => {\n"
+    "\n" + helper + "(() => {\n"
     "  const __shotIds = " + json.dumps(ids) + ";\n"
-    f"  let __shotAt = __shotIds.indexOf('{initial}');\n"
+    "  let __shotAt = 0;\n"
     "  const __shotTimer = setInterval(() => {\n"
     "    __shotAt = (__shotAt + 1) % __shotIds.length;\n"
     "    setTab(__shotIds[__shotAt]);\n"
