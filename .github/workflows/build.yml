@@ -1,0 +1,106 @@
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "comma separated slugs, or all"
+        default: all
+  push:
+    branches: [main]
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          ALL='["overtimeexact","gestacalc","zoneexact","trayexact","vaxplan","saltmath","bakemath"]'
+          IN="${{ github.event.inputs.slugs }}"
+          if [ -z "$IN" ] || [ "$IN" = "all" ]; then
+            echo "matrix={\"slug\":$ALL}" >> "$GITHUB_OUTPUT"
+          else
+            J=$(printf '%s' "$IN" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' | python3 -c "import sys,json;print(json.dumps([l.strip() for l in sys.stdin]))")
+            echo "matrix={\"slug\":$J}" >> "$GITHUB_OUTPUT"
+          fi
+
+  compile:
+    needs: plan
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: compile ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          for app in $(ls -d /Applications/Xcode*.app 2>/dev/null | sort -Vr); do
+            [ -d "$app/Contents/Developer" ] && { sudo xcode-select -s "$app/Contents/Developer"; break; }
+          done
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Kernel golden tests
+        working-directory: examples/${{ matrix.slug }}
+        run: node --test test/*.test.js
+
+      - name: Install JS deps
+        working-directory: examples/${{ matrix.slug }}
+        run: npm install --no-audit --no-fund
+
+      - name: Prebuild iOS project
+        working-directory: examples/${{ matrix.slug }}
+        run: npx expo prebuild --platform ios --clean --non-interactive
+
+      - name: Pod install
+        working-directory: examples/${{ matrix.slug }}/ios
+        run: pod install --repo-update
+
+      - name: Icon sanity (no alpha, 1024)
+        working-directory: examples/${{ matrix.slug }}
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open("assets/icon.png")
+          assert im.size == (1024, 1024), im.size
+          assert im.mode in ("RGB",), im.mode
+          print("icon ok", im.size, im.mode)
+          PY
+
+      - name: Build for simulator
+        working-directory: examples/${{ matrix.slug }}
+        run: |
+          set -o pipefail
+          WS=$(ls ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild build \
+            -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tail -40
+
+      - name: Collect .app
+        run: |
+          set -x
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name "*.app" | head -1)
+          echo "app=$APP"
+          mkdir -p "$RUNNER_TEMP/out"
+          [ -n "$APP" ] && cp -R "$APP" "$RUNNER_TEMP/out/" && du -sh "$APP"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-${{ matrix.slug }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: warn
+          retention-days: 5
