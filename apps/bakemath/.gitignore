@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+ios/
+android/
+*.xcworkspace
+*.xcodeproj
+DerivedData/
+.DS_Store
+
+# 本地原生模块的 ios/ 实现必须入库（否则 CI prebuild 后 autolinking 找不到 podspec）
+!modules/*/ios/
+!modules/*/ios/**
