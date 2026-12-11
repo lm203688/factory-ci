@@ -182,3 +182,10 @@ struct SaltMathShortcuts: AppShortcutsProvider {
     )
   }
 }
+
+// Spotlight surface: IndexedEntity 的默认实现会带上 displayRepresentation 的标题/副标题/图片
+@available(iOS 18.0, *)
+extension TankEntity: IndexedEntity {}
+
+@available(iOS 18.0, *)
+extension DoseLogEntity: IndexedEntity {}

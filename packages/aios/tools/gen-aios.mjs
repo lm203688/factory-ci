@@ -145,6 +145,10 @@ function swiftIntents() {
     lines.push(`  func defaultResult() async -> ${entity}? { nil }`);
     lines.push('}');
     lines.push('');
+    // Spotlight 面：IndexedEntity 的所有成员都有默认实现，空扩展即可让实体进入系统索引
+    lines.push('@available(iOS 18.0, *)');
+    lines.push(`extension ${entity}: IndexedEntity {}`);
+    lines.push('');
   }
 
   for (const intent of intents) {
@@ -289,6 +293,14 @@ if (copyIfMissing(path.join(PKG, 'plugins', 'withAppIntents.cjs'), path.join(pro
 if (copyIfMissing(path.join(PKG, 'plugins', 'withWidget.cjs'), path.join(projectDir, 'plugins', 'withWidget.cjs'))) copied.push('plugins/withWidget.cjs');
 if (copyIfMissing(path.join(PKG, 'modules', 'aios-shared'), path.join(projectDir, 'modules', 'aios-shared'))) copied.push('modules/aios-shared');
 if (copyIfMissing(path.join(PKG, 'modules', 'applemf'), path.join(projectDir, 'modules', 'applemf'))) copied.push('modules/applemf');
+// ios/ 子目录单独补：早期复制模块时还没有原生实现，缺 podspec 会导致 autolinking 找不到 pod
+for (const mod of ['aios-shared', 'applemf']) {
+  const iosSrc = path.join(PKG, 'modules', mod, 'ios');
+  const iosDst = path.join(projectDir, 'modules', mod, 'ios');
+  if (!fs.existsSync(iosSrc)) continue;
+  copyTree(iosSrc, iosDst);
+  copied.push(`modules/${mod}/ios`);
+}
 if (copied.length) console.log(`  复制 ${copied.join(', ')}`);
 console.log(`  ${patchAppJson()}`);
 console.log(`✓ ${appName} AIOS 层生成完成：${entities.length} 实体 / ${intents.length} Intent / 1 小组件 / AppleFM 桥`);
