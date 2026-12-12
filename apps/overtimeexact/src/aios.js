@@ -5,4 +5,6 @@ export {
   publishPending,
   takePending,
   clearResult,
+  setSpotlightJson,
+  clearSpotlightJson,
 } from '../modules/aios-shared';

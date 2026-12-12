@@ -19,6 +19,7 @@ import {
   DAY_MS,
 } from './src/aligner';
 import { publishResult, takePending } from './src/aios';
+import { syncSpotlight } from './src/spotlight';
 
 const t = getTokens(manifest.designSystem || 'ledger');
 const STORE_KEY = 'trayexact:v1';
@@ -191,6 +192,7 @@ export default function App() {
   React.useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORE_KEY, JSON.stringify({ targetHours, plan, sessions })).catch(() => {});
+    syncSpotlight({ sessions });
   }, [targetHours, plan, sessions, loaded]);
 
   const target = Math.max(1, Math.min(24, Number(targetHours) || 22));

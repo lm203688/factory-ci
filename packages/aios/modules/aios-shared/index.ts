@@ -5,6 +5,8 @@ type AiosSharedShape = {
   setPending: (json: string) => boolean;
   takePending: () => string | null;
   clearResult: () => boolean;
+  setSpotlight: (json: string) => boolean;
+  clearSpotlight: () => boolean;
 };
 
 let mod: AiosSharedShape | null = null;
@@ -49,6 +51,25 @@ export function clearResult(): boolean {
   if (!mod) return false;
   try {
     return mod.clearResult();
+  } catch {
+    return false;
+  }
+}
+
+/** 把当前可被 Spotlight 搜到的记录压成 JSON 交给原生落索引；失败静默 */
+export function setSpotlightJson(items: unknown[]): boolean {
+  if (!mod) return false;
+  try {
+    return mod.setSpotlight(JSON.stringify(items));
+  } catch {
+    return false;
+  }
+}
+
+export function clearSpotlightJson(): boolean {
+  if (!mod) return false;
+  try {
+    return mod.clearSpotlight();
   } catch {
     return false;
   }

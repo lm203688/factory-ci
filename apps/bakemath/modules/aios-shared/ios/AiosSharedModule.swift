@@ -50,5 +50,24 @@ public class AiosSharedModule: Module {
       if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
       return true
     }
+
+    /// Spotlight：JS 侧把「当前可被搜索的记录」压成 JSON 写进 App Group，
+    /// 主 target 的 AIOSSpotlight 读它后真正调 indexAppEntities 落索引。
+    /// 这里只落盘 + 发通知，不做索引（实体类型在主 target，pod 里拿不到）。
+    Function("setSpotlight") { (json: String) in
+      let d = UserDefaults(suiteName: self.appGroup)
+      d?.set(json, forKey: "aios.spotlight")
+      d?.synchronize()
+      NotificationCenter.default.post(name: Notification.Name("aios.spotlight.sync"), object: nil)
+      return true
+    }
+
+    Function("clearSpotlight") {
+      let d = UserDefaults(suiteName: self.appGroup)
+      d?.removeObject(forKey: "aios.spotlight")
+      d?.synchronize()
+      NotificationCenter.default.post(name: Notification.Name("aios.spotlight.sync"), object: nil)
+      return true
+    }
   }
 }

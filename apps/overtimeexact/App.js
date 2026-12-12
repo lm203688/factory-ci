@@ -9,6 +9,7 @@ import { computePayroll, reconcilePay, round2 } from './src/overtime';
 import { loadState, saveState } from './src/store';
 import { addDays, startOfWeekISO, hoursOf, todayISO, isValidDate, isValidTime } from './src/dates';
 import { publishResult, takePending } from './src/aios';
+import { syncSpotlight } from './src/spotlight';
 
 const t = getTokens(manifest.designSystem || 'dense');
 
@@ -625,6 +626,7 @@ export default function App() {
 
   React.useEffect(() => {
     if (ready) saveState(state);
+    if (ready) syncSpotlight(state);
   }, [state, ready]);
 
   // Siri / 快捷指令带进来的参数：只消费一次

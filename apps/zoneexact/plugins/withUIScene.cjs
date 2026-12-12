@@ -40,6 +40,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     self.window = sceneWindow
     appDelegate?.window = sceneWindow
     sceneWindow.makeKeyAndVisible()
+    if #available(iOS 18.0, *) { AIOSSpotlight.bootstrap() }
   }
 }
 `;

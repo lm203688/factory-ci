@@ -13,6 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import S from './src/saltmath.js';
 import { publishResult, takePending } from './src/aios.js';
 import { getTokens } from './src/shell/tokens.js';
+import { syncSpotlight } from './src/spotlight';
 
 const T = getTokens('dense');
 const STORE_KEY = 'saltmath:v1';
@@ -94,6 +95,7 @@ export default function App() {
   useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORE_KEY, JSON.stringify({ volume, mixBase })).catch(() => {});
+    syncSpotlight({ volume, mixBase });
   }, [volume, mixBase, loaded]);
 
   const vol = Number(volume);

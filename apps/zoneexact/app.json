@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.zoneexact",
-    "buildNumber": "4",
+    "buildNumber": "5",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false
     }

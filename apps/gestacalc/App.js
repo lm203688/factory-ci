@@ -17,6 +17,7 @@ import {
   addDaysISO,
 } from './src/gestation';
 import { publishResult, takePending } from './src/aios';
+import { syncSpotlight } from './src/spotlight';
 
 const t = getTokens(manifest.designSystem || 'ledger');
 const STORE_KEY = 'gestacalc:v1';
@@ -431,6 +432,7 @@ export default function App() {
   React.useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORE_KEY, JSON.stringify({ profile })).catch(() => {});
+    syncSpotlight({ profile });
   }, [profile, loaded]);
 
   // Siri / 快捷指令带进来的参数：算一次 due date 直接进档案，只消费一次

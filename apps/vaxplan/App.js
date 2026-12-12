@@ -13,6 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import V from './src/vax.js';
 import { publishResult, takePending } from './src/aios.js';
 import { getTokens } from './src/shell/tokens.js';
+import { syncSpotlight } from './src/spotlight';
 
 const T = getTokens('ledger');
 const STORE_KEY = 'vaxplan:v1';
@@ -99,6 +100,7 @@ export default function App() {
   useEffect(() => {
     if (!loaded) return;
     AsyncStorage.setItem(STORE_KEY, JSON.stringify({ pets, activeId })).catch(() => {});
+    syncSpotlight({ pets });
   }, [pets, activeId, loaded]);
 
   const active = pets.find((p) => p.id === activeId) || null;
