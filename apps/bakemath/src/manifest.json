@@ -119,7 +119,7 @@
       "BakeEntity",
       "StarterFeedEntity"
     ],
-    "spotlight": true,
+    "spotlight": false,
     "foundationModels": "只把内核给出的时长、时钟点、水温转成一句人话（例如“30 °C 下主发酵约 3.8 小时，18:30 前完成第一次折叠”）；禁止模型自行估算发酵状态或替代指压判断",
     "surfaces": [
       "Widget：当前阶段剩余时间与下一次折叠",

@@ -114,7 +114,7 @@
       "CityEntity",
       "MeetingEntity"
     ],
-    "spotlight": true,
+    "spotlight": false,
     "foundationModels": "只把内核算出的偏移、切换日期与重叠区间转成一句人话，例如“因为纽约 11 月 1 日回拨一小时，这次会议在你的时间上晚一小时”；禁止模型自行推算时区或改写时间",
     "surfaces": [
       "Widget：下一次周期会议的本地倒计时",
