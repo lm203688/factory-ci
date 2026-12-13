@@ -1,0 +1,140 @@
+{
+  "slug": "solarsizer",
+  "displayName": "SolarSizer",
+  "bundleId": "com.lixing.solarsizer",
+  "category": "Utilities",
+  "designSystem": "dense",
+  "price": {
+    "usd": 6.99
+  },
+  "jobToBeDone": "离网小屋、房车、备电系统的主人已经有设备清单，却算不出“要几块板、多大电池、多少安培控制器”，只能听卖家报价",
+  "targetUser": "离网小屋与房车车主、DIY 备电用户、需要给客户出一版容量方案的安装商",
+  "kernel": {
+    "id": "solar/solarsizer",
+    "entry": "apps/solarsizer/src/solar.js",
+    "test": "apps/solarsizer/test/solar.test.js",
+    "cases": 14
+  },
+  "dataAsset": [
+    "日耗模型：瓦数 × 台数 × 小时 × 占空比，逐台上报后求和（Wh/天）",
+    "组件功率：日耗 ÷ (最差月峰值日照 × 0.75 综合降额)，向上取整到 10 W",
+    "电池容量：日耗 × 自治天数 ÷ (1000 × 放电深度 × 0.9 逆变效率)，并按系统电压换算 Ah",
+    "控制器电流：组件功率 ÷ 系统电压 × 1.25，就近吸附到 10–100 A 标准档",
+    "逆变器容量：同时运行峰值 × 1.25，吸附到 300 W–8 kW 标准档",
+    "反算自治天数与告警口径（日照 < 2.5 h、逆变器过配、组件电流 > 100 A 需拆分控制器）"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes US 搜索（2026-12-13 实测）",
+        "signal": "名字含 solar/off-grid 的选型类 App 32 个，头部 MySolArk 934 评 4.68 星、PV Optimizer 253 评 4.51、PV Solar Tilt 170 评 4.38、My Solar Panel 110 评 4.60",
+        "date": "2026-12-13"
+      },
+      {
+        "source": "Solar Panel Calculator Plus",
+        "signal": "23 评 3.35 星、$2.99 买断仍在售——说明“纯计算器 + 买断”这个位子有人站但没做好",
+        "date": "2026-12-13"
+      },
+      {
+        "source": "SolarEdge Go",
+        "signal": "181 评仅 2.09 星（逆变器厂商 App，绑定账号与设备连通）",
+        "date": "2026-12-13"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "评论正文未取得：2026-12-13 实测 iTunes 评论 RSS 已不返回数据，App Store 网页按地区重定向到中国区首页",
+        "source": "证据等级降为评分级：SolarEdge Go 2.09 星 / 181 评，Solar Panel Calculator Plus 3.35 星 / 23 评"
+      },
+      {
+        "quote": "在位者要么是逆变器厂商的账户型 App（低分集中在绑定与连通），要么是给销售线索用的估算器；没有一款把“最差月日照 + 自治天数 + 标准档位吸附”写进同一个结果页",
+        "source": "竞品拆解结论（12-13 逐款看描述页）"
+      }
+    ],
+    "competitorGap": "离网选型的真实动作是三步：算日耗、按最差月定组件、按自治天数定电池，再落到能买到的标准档位。在位者只做第一步或直接给“预估节省”，不落到可下单的型号档位；厂商 App 则要求账号与设备绑定。我们把三步做成一次计算并吸附到市售档位，一次性买断、无账号，且把“这是估算、不是电气设计”写在结果页。",
+    "priceBenchmark": [
+      {
+        "app": "Solar Panel Calculator Plus",
+        "price": "$2.99 一次性，23 评 3.35 星",
+        "note": "证明该位子可买断，但体验差"
+      },
+      {
+        "app": "MySolArk v2",
+        "price": "免费 + 内购，934 评",
+        "note": "在位最大者，偏设备品牌生态"
+      },
+      {
+        "app": "PV Optimizer & Solar compass",
+        "price": "免费 + 内购，253 评",
+        "note": "偏朝向/倾角，不做容量"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-13",
+    "exactHits": 0,
+    "nearHits": [
+      "Solar Panel Calculator Plus",
+      "PV Master - Solar Panel System",
+      "PV Optimizer & Solar compass"
+    ],
+    "note": "SolarSizer 在 2026-12-09 与 2026-12-13 两次 iTunes US 检索均为精确同名 0；slug 与 bundleId 独立，不与既有 10 款冲突"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "SizeArrayIntent",
+        "parameters": [
+          "dailyWh",
+          "psh"
+        ],
+        "utterance": "我一天用 520 瓦时，冬天日照 3.5 小时，要多大组件"
+      },
+      {
+        "name": "BatteryBankIntent",
+        "parameters": [
+          "dailyWh",
+          "autonomyDays"
+        ],
+        "utterance": "日耗 520 瓦时，想撑 2 天，电池要多大"
+      },
+      {
+        "name": "ControllerIntent",
+        "parameters": [
+          "arrayWatts",
+          "volts"
+        ],
+        "utterance": "200 瓦组件、24 伏系统，控制器要多少安"
+      }
+    ],
+    "entities": [
+      "SiteEntity",
+      "LoadProfileEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核算出的档位转成一句可执行的话（例如“200 W 组件、24 V 96 Ah 电池、15 A 控制器，可支撑 520 Wh/天两天自治”）；禁止模型自行推算容量或改写档位",
+    "surfaces": [
+      "Widget：最近一次方案的组件功率与电池容量",
+      "控制中心控件：一键打开容量计算",
+      "分享面板：把整套档位发到安装商或家人",
+      "锁屏实时活动：安装日剩余步骤"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：SiteMath 算土方与材料用量、HVAC FieldCalc 算风管与冷媒、Solshot 算太阳位置与黄金时刻；本款算的是“能量预算→组件→电池→控制器”的设备选型，数据模型是负载清单与系统电压，不是地块、风管或太阳角度。",
+    "duplicatesCheckedAgainst": [
+      "sitemath",
+      "hvacfield",
+      "solshot",
+      "overtimeexact",
+      "saltmath"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $6.99；无账号无后端无订阅；除中国大陆外全部地区；结果页写明“估算用途，不替代持证电气设计与当地法规”"
+  }
+}
