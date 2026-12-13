@@ -1,0 +1,34 @@
+{
+  "setSites": [
+    {
+      "id": "seed-1",
+      "name": "Cabin 24 V",
+      "dailyWh": 517,
+      "arrayWatts": 200,
+      "batteryKwh": 2.31,
+      "batteryAh": 96,
+      "controllerAmps": 15,
+      "inverterWatts": 300
+    },
+    {
+      "id": "seed-2",
+      "name": "Workshop 48 V",
+      "dailyWh": 2140,
+      "arrayWatts": 640,
+      "batteryKwh": 9.6,
+      "batteryAh": 200,
+      "controllerAmps": 40,
+      "inverterWatts": 1500
+    },
+    {
+      "id": "seed-3",
+      "name": "Well pump 24 V",
+      "dailyWh": 980,
+      "arrayWatts": 320,
+      "batteryKwh": 4.8,
+      "batteryAh": 200,
+      "controllerAmps": 25,
+      "inverterWatts": 600
+    }
+  ]
+}

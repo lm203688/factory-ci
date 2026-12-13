@@ -18,6 +18,17 @@ from pathlib import Path
 app = Path(sys.argv[1]) / "App.js"
 src = app.read_text(encoding="utf-8")
 
+# Optional per-app seed: scripts/shot_seeds/<slug>.json maps a state setter name
+# to the value it should receive, so screenshots show populated (not empty) lists.
+seed_path = Path(__file__).resolve().parent / "shot_seeds" / (Path(sys.argv[1]).name + ".json")
+seeds = {}
+if seed_path.is_file():
+    try:
+        seeds = json.loads(seed_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # 坏种子不阻断出图
+        print("seed parse failed:", exc)
+        seeds = {}
+
 m = re.search(r"const \[tab, setTab\] = (?:React\.)?useState\('([^']+)'\);", src)
 if not m:
     print("no tab state found in", app)
@@ -61,10 +72,18 @@ if len(ids) < 2:
 
 helper = "useEffect" if re.search(r"import React,\s*\{[^}]*useEffect", src) else "React.useEffect"
 
+seed_lines = ""
+for setter, value in (seeds or {}).items():
+    if re.search(r"const \[[^\]]*,\s*" + re.escape(setter) + r"\]\s*=", src):
+        seed_lines += (
+            "  setTimeout(() => { try { " + setter + "(" + json.dumps(value, ensure_ascii=False) + "); } catch (e) {} }, 1200);\n"
+        )
+
 block = (
     "\n" + helper + "(() => {\n"
     "  const __shotIds = " + json.dumps(ids) + ";\n"
     "  let __shotAt = 0;\n"
+    + seed_lines +
     "  const __shotTimer = setInterval(() => {\n"
     "    __shotAt = (__shotAt + 1) % __shotIds.length;\n"
     "    setTab(__shotIds[__shotAt]);\n"
@@ -75,4 +94,4 @@ block = (
 
 src = src[: m.end()] + block + src[m.end():]
 app.write_text(src, encoding="utf-8")
-print("tour injected into", app, "tabs:", ids)
+print("tour injected into", app, "tabs:", ids, "seeds:", list((seeds or {}).keys()))
