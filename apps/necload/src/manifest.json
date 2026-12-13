@@ -1,0 +1,106 @@
+{
+  "slug": "necload",
+  "displayName": "NECLoad",
+  "bundleId": "com.lixing.necload",
+  "category": "Utilities",
+  "designSystem": "dense",
+  "price": {
+    "usd": 6.99
+  },
+  "jobToBeDone": "住宅电工和装修承包商要回答「这栋房子该上多大服务、现有 200 A 还能不能再加一台充电桩」，却只能在手册里翻表、在纸上累加",
+  "targetUser": "住宅电工、装修/自建承包商、做增容评估的现场负责人、认真的自建屋主",
+  "kernel": {
+    "id": "electric/necload",
+    "entry": "apps/necload/src/necload.js",
+    "test": "apps/necload/test/necload.test.js",
+    "cases": 12
+  },
+  "dataAsset": [
+    "一般负荷：3 VA/ft² × 面积 + 1500 VA × 小家电回路 + 1500 VA 洗衣回路",
+    "220.82(B) 分段：前 3 kVA 取 100%，超出部分取 35%",
+    "固定安装设备按铭牌 100%（灶/烤箱/烘干机/热水器/充电桩）",
+    "220.82(C) 采暖与空调取四选一最大：空调 100%；热泵 压缩机 100% + 辅助热 65%；电采暖 ≤4 台 65%（>4 台 100%）；其他 100%",
+    "总 VA ÷ 240 → 电流，吸附标准服务档 100/125/150/200/225/320/400 A，超 400 A 明确报警",
+    "反算剩余容量：给定服务安培输出剩余 VA / 安培与是否超载"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "现场动作频次（立项推论）",
+        "signal": "住宅服务容量评估是电工每周都在做的动作，做错代价是一次服务升级（数千美元）",
+        "date": "2026-12-13"
+      },
+      {
+        "source": "iTunes US 名称检索（2026-12-09 实测）",
+        "signal": "NECLoad 精确同名 0、近似同名 0",
+        "date": "2026-12-09"
+      },
+      {
+        "source": "在位者形态（2026-12-13 逐款看描述页）",
+        "signal": "一类是 PDF/查表手册型（靠翻页），一类是全屋设计软件（订阅、账号、桌面端）；中间「输入面积与设备→出安培与分项」的轻工具位子空着",
+        "date": "2026-12-13"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "查表要靠页码与脚注，现场改一个设备就要重算整张纸；算错没人复核",
+        "source": "工地动作拆解（立项推论，未取得评论原文）"
+      },
+      {
+        "quote": "增容问题真正想问的是「还能加多少」，而不是「总共多少」——在位工具只给总数",
+        "source": "竞品功能对照"
+      }
+    ],
+    "competitorGap": "把 220.82 的分段规则做成可复算的分项表，结果直接落到标准服务档位，并提供反算「现有服务还剩多少安培」。一次性买断、无账号、无后端，结果页写明估算用途与 AHJ 优先。",
+    "priceBenchmark": [
+      {
+        "app": "Electrical load calculator 类工具",
+        "price": "多为 $2.99–$9.99 买断或订阅",
+        "note": "本款取 $6.99 与工程类既有款一致"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-09",
+    "exactHits": 0,
+    "nearHits": [],
+    "note": "NECLoad 在 2026-12-09 iTunes US 检索精确 0、近似 0；展示名带 NEC 属标准代号引用，商店描述需写明与 NFPA 无关联"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "SizeServiceIntent",
+        "parameters": ["areaSqFt", "smallApplianceCircuits", "hvacVa"],
+        "utterance": "1500 平方英尺、两个小家电回路、空调 4000 伏安，服务要多大"
+      },
+      {
+        "name": "SpareCapacityIntent",
+        "parameters": ["serviceAmps", "usedVa"],
+        "utterance": "200 安服务已经用了 29000 伏安，还能加多少"
+      },
+      {
+        "name": "ApplianceLoadIntent",
+        "parameters": ["nameplateVa", "qty"],
+        "utterance": "灶台 8000 伏安、烘干机 5500 伏安，固定设备一共多少"
+      }
+    ],
+    "entities": ["DwellingEntity", "ApplianceEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核算出的档位与余量转成一句可执行的话（例如「200 A 服务、已用 121 A、余 79 A，可再加 40 A 充电桩」）；禁止模型自行推算规则或改写档位",
+    "surfaces": [
+      "Widget：最近一次计算的服务容量与余量",
+      "控制中心控件：一键打开负荷计算",
+      "分享面板：把分项表发到 PM 或客户",
+      "锁屏实时活动：现场核算时的剩余步骤"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：SiteMath 算土方与材料、HVAC FieldCalc 算风管与冷媒、Solshot 算太阳位置、SolarSizer 算离网设备选型；本款算的是配电容量与服务增容，数据模型是面积、回路数与铭牌伏安。",
+    "duplicatesCheckedAgainst": ["sitemath", "hvacfield", "solshot", "solarsizer", "pilotcalc"],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": ["CHN"],
+    "note": "一次性买断 $6.99；无账号无后端无订阅；除中国大陆外全部地区；结果页写明「估算用途，不替代持证电气设计、AHJ 要求与现场勘查」，并声明与 NFPA 无关联"
+  }
+}
