@@ -108,7 +108,15 @@ export default function App() {
     })();
   }, []);
 
-  const hvac = { type: hvacType, acVa, compressorVa, auxVa, heatVa, units };
+  // 只把用户当前选择的那套设备交给内核：A/C 档就不该把默认的热泵数字算进去
+  const hvac =
+    hvacType === 'ac'
+      ? { type: 'ac', acVa }
+      : hvacType === 'heatpump'
+      ? { type: 'heatpump', compressorVa, auxVa }
+      : hvacType === 'electricHeat'
+      ? { type: 'electricHeat', heatVa, units }
+      : { type: 'none' };
 
   let result = null;
   let calcError = null;
@@ -238,13 +246,13 @@ export default function App() {
             </View>
 
             {hvacType === 'ac' && (
-              <View style={styles.row}>
+              <View style={[styles.row, styles.hvacRow]}>
                 <Field label="A/C nameplate" value={acVa} onChange={setAcVa} suffix="VA" />
               </View>
             )}
             {hvacType === 'heatpump' && (
               <>
-                <View style={styles.row}>
+                <View style={[styles.row, styles.hvacRow]}>
                   <Field label="Compressor" value={compressorVa} onChange={setCompressorVa} suffix="VA" />
                   <Field label="Aux / strip heat" value={auxVa} onChange={setAuxVa} suffix="VA" />
                 </View>
@@ -252,7 +260,7 @@ export default function App() {
               </>
             )}
             {hvacType === 'electricHeat' && (
-              <View style={styles.row}>
+              <View style={[styles.row, styles.hvacRow]}>
                 <Field label="Heat nameplate" value={heatVa} onChange={setHeatVa} suffix="VA" />
                 <Field label="Units" value={units} onChange={setUnits} />
               </View>
@@ -457,6 +465,7 @@ const styles = StyleSheet.create({
   cardTitle: { color: T.color.text, fontSize: 14, fontWeight: '600' },
   remove: { color: T.color.danger, fontSize: 12 },
   row: { flexDirection: 'row', gap: T.space.gap },
+  hvacRow: { marginTop: 10 },
   field: { flex: 1 },
   label: { color: T.color.muted, fontSize: 10, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.6 },
   inputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: T.color.surface, borderRadius: 8, borderWidth: 1, borderColor: T.color.border, paddingHorizontal: 10 },

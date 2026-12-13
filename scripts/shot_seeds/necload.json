@@ -1,0 +1,28 @@
+{
+  "setDwellings": [
+    {
+      "id": "d20261213001",
+      "name": "Remodel · 1998 ranch",
+      "areaSqFt": 1850,
+      "hvacType": "heatpump",
+      "recommendedService": 150,
+      "amps": 128.4,
+      "totalVa": 30816,
+      "generalVa": 10050,
+      "applianceVa": 13500,
+      "hvacVa": 7266
+    },
+    {
+      "id": "d20261213002",
+      "name": "New build · shop 60 A",
+      "areaSqFt": 2400,
+      "hvacType": "ac",
+      "recommendedService": 200,
+      "amps": 141.7,
+      "totalVa": 34008,
+      "generalVa": 11700,
+      "applianceVa": 17300,
+      "hvacVa": 5008
+    }
+  ]
+}
