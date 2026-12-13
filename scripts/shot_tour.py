@@ -41,6 +41,16 @@ if not ids:
         if hit.group(1) not in ids:
             ids.append(hit.group(1))
 
+# 3) inline tuple tab bars: {[['loads','Loads'],['system','System']].map(([key, label]) => (
+if not ids:
+    tail = src[m.end():]
+    mt = re.search(r"\]\s*\.map\(\s*\(\s*\[\s*[A-Za-z_]+", tail)
+    if mt:
+        seg = tail[max(0, mt.start() - 600): mt.start()]
+        for hit in re.finditer(r"\['([A-Za-z0-9_-]+)'\s*,", seg):
+            if hit.group(1) not in ids:
+                ids.append(hit.group(1))
+
 if initial in ids:
     ids.remove(initial)
 ids = [initial] + ids[:7]
