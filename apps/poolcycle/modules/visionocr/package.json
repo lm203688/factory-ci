@@ -1,0 +1,10 @@
+{
+  "name": "visionocr",
+  "version": "1.0.0",
+  "description": "Camera capture + Vision text recognition for gauge and test-kit screens (numbers only, no image storage)",
+  "main": "index.ts",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

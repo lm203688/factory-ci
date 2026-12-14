@@ -1,0 +1,172 @@
+{
+  "slug": "poolcycle",
+  "displayName": "PoolCycle",
+  "bundleId": "com.lixing.poolcycle",
+  "category": "Utilities",
+  "designSystem": "ledger",
+  "price": {
+    "usd": 3.99
+  },
+  "jobToBeDone": "泳池业主在测试条读出 CYA 与余氯之后，想知道这池水到底该跑到什么氯位、要不要放水稀释、泵该开几小时，而不是被订阅墙挡在“建议”外面",
+  "targetUser": "自己维护泳池的房主、做上门维护的独立 pool tech、买了带泵和加热器二手房的新业主",
+  "kernel": {
+    "id": "pool/pool",
+    "entry": "packages/kernel/pool/src/pool.js",
+    "test": "packages/kernel/pool/test/pool.test.js",
+    "cases": 28
+  },
+  "dataAsset": [
+    "池体容积几何：7.48 gal/ft³，矩形/圆形/椭圆三形，圆形取 π/4·d²、椭圆取 π/4·L·W（20×40×5 ft = 29,920 gal，24 ft 圆池 4 ft 深 = 13,535 gal）",
+    "循环与能耗：1 个 turnover = 全池水量过一遍，GPM = gal / 小时 / 60，运行时长 = turnovers × gal / (GPM × 60)，能耗 = W × h / 1000 × 电价（1,000 W × 16.01 h = 16.01 kWh）",
+    "加热器显热：BTU/hr = gal × 8.33 lb/gal × ΔT / 小时，再按效率折算输入（10,000 gal、+10 °F、6 h = 138,833 BTU/hr 输出，82% 效率 → 169,309 输入）",
+    "余氯目标按 CYA 比例：最低 7.5%、目标 11%、SLAM 40%（CYA 40 → 3 / 4.4 / 16 ppm），CYA > 80 ppm 只提示稀释不提示加氯",
+    "休克位与稀释：combined chlorine > 0.5 ppm 触发，休克位取 max(10 × CC, SLAM)；CYA 80 → 40 需换水 50%、120 → 40 需 66.7%"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "Clorox Pool（iTunes US）",
+        "signal": "29,012 条评分 / 4.59 星，泳池化学品类最大在位者",
+        "date": "2026-12-14"
+      },
+      {
+        "source": "Leslie's - Pool Care（iTunes US）",
+        "signal": "14,248 条评分 / 4.62 星，连锁门店配套 App",
+        "date": "2026-12-14"
+      },
+      {
+        "source": "Pool Math by TroubleFreePool（iTunes US）",
+        "signal": "287 条评分 / 3.63 星 —— 同品类里均分最低，说明“算得准”这件事仍有空位",
+        "date": "2026-12-14"
+      },
+      {
+        "source": "Pool-Calculator（iTunes US）",
+        "signal": "630 条评分 / 4.15 星，纯计算器形态，历史久但更新后大量崩溃差评",
+        "date": "2026-12-14"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "Desktop app said 56oz of autistic acid. The app said 8 oz was needed. Follows the app and needless to say….needed 56 ounces.",
+        "source": "Pool Math by TroubleFreePool，1 星“Desktop version is better”（iTunes US 评论，2026-12-14 抓取）"
+      },
+      {
+        "quote": "some of its calculations are off. Specifically, the muriatic acid calculation when you add borate is way off. Please fix.",
+        "source": "Pool-Calculator，3 星“Needs an update”（iTunes US 评论，2026-12-14 抓取）"
+      },
+      {
+        "quote": "with exactly the same settings, ph test results and ph goal, one tells me to add 0.9 oz. of acid, while the other tells me to add 1.4 oz.",
+        "source": "Pool-Calculator，1 星“Ridiculously inaccurate suggestions”（iTunes US 评论，2026-12-14 抓取）"
+      },
+      {
+        "quote": "in estimating amounts of Soda Ash to add it is completely wrong. It says that Soda Ash will decrease pH and decrease…",
+        "source": "Pool-Calculator，3 星“Soda Ash”（iTunes US 评论，2026-12-14 抓取）"
+      },
+      {
+        "quote": "If I try to do ANYTHING it tells me to upgrade to premium.",
+        "source": "Pool Math by TroubleFreePool，1 星“Sure wants me to buy premium”（iTunes US 评论，2026-12-14 抓取）"
+      }
+    ],
+    "competitorGap": "在位者的失败点很集中：同一个池子，手机与桌面给出的酸量差 7 倍（56 oz vs 8 oz）；同参数两台设备给出 0.9 oz 与 1.4 oz；Soda Ash 的“作用表”把升 pH 写成降 pH；而真正想要的建议被订阅墙锁住（“ANYTHING → upgrade”）。PoolCycle 不做重量剂量表——凡是常数随来源变化（盐酸、苏打灰、氯化钙的盎司/磅）一律不进 1.0，只交付能核对的部分：池体容积、turnover 与泵能耗、加热器显热、CYA→FC 三个比例、CC→休克位、CYA 稀释比例。每一项都能在本机 28 条 golden 复算，页面写明“剂量表见厂商标签，本 App 只给目标值与几何/能耗”。",
+    "priceBenchmark": [
+      {
+        "app": "Pool Math by TroubleFreePool",
+        "price": "免费 + 订阅（差评提到锁日志与建议）",
+        "note": "3.63 星，差评集中在订阅墙与跨端结果不一致"
+      },
+      {
+        "app": "Pool-Calculator",
+        "price": "约 $4.99 买断（评论写“Paid $5 for this app”）",
+        "note": "买断但更新后崩溃，Soda Ash 作用表写反"
+      },
+      {
+        "app": "Clorox Pool / Leslie's",
+        "price": "免费 + 门店导流",
+        "note": "不以计算准确为卖点，靠商品与水检导流"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-14",
+    "exactHits": 0,
+    "nearHits": [
+      "Cyclemeter Cycling GPS Tracker",
+      "Pool-Calculator",
+      "Pool Math by TroubleFreePool"
+    ],
+    "note": "PoolCycle 在 iTunes US 精确同名 = 0（2026-12-14 实测，25 条结果逐条比对 trackName）；近似命中为骑行码表与既有泳池计算器。不可用名：Pool Math（TFP 占用）、PoolDose（已有 PoolDose: Pool Calculator）、Pool-Calculator（已占用）"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "CycleIntent",
+        "parameters": [
+          "lengthFt",
+          "widthFt",
+          "avgDepthFt",
+          "flowGpm"
+        ],
+        "utterance": "池子 20 乘 40 英尺、平均 5 英尺深、泵 62 加仑每分钟，开几个小时"
+      },
+      {
+        "name": "SanitizerIntent",
+        "parameters": [
+          "cyaPpm",
+          "freeChlorinePpm"
+        ],
+        "utterance": "CYA 40，余氯 2，还差多少"
+      },
+      {
+        "name": "DilutionIntent",
+        "parameters": [
+          "cyaPpm",
+          "targetCyaPpm"
+        ],
+        "utterance": "CYA 120，想降到 40，要换多少水"
+      }
+    ],
+    "entities": [
+      "PoolEntity",
+      "TestLogEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核算出的容积、运行小时、CYA→FC 目标与稀释比例说成一句人话（例如“CYA 40 下余氯要到 4.4，你测得 2，先补到 4.4 再谈别的”）；禁止模型自行给出化学品盎司/磅剂量或替代厂商标签",
+    "surfaces": [
+      "Widget：今天的余氯目标与泵运行小时",
+      "控制中心控件：一键打开轮换计算",
+      "锁屏实时活动：休克期间的保持倒计时",
+      "快捷指令：把本周测试结果写成一条记录"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：SaltMath 算水族缸盐度与溶液克数、SiteMath 算混凝土方量、NECLoad 算配电容量；本款算的是泳池水循环（容积→GPM→小时→电费）与消毒目标（CYA→FC 比例、CC→休克位、CYA 稀释），数据模型是池体几何、泵流量与测试读数，不是缸体盐度、构件尺寸或回路伏安。",
+    "duplicatesCheckedAgainst": [
+      "saltmath",
+      "sitemath",
+      "necload",
+      "hvacfield",
+      "solarsizer"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $3.99；无账号无后端无订阅；测试记录只存本机；1.0 不给化学品重量剂量（常数未核对），只给目标值与几何/能耗；除中国大陆外全部地区"
+  },
+  "hardware": [
+    {
+      "name": "camera",
+      "role": "拍下数字测试仪（photometer / 电子比色计）屏幕，作为一条测试记录的照片证据",
+      "howItServes": "拍摄 → 下方 vision 读数字 → 自动填进 FC / pH / CYA 三个输入框，省掉手抄",
+      "fallback": "无相机权限或用户拒绝时，三个读数全部手输；照片功能隐藏，不影响任何计算"
+    },
+    {
+      "name": "vision",
+      "role": "OCR 数字读数（VNRecognizeTextRequest，只识别数字与小数点，不识别比色卡颜色）",
+      "howItServes": "把照片里 0.0–99.9 范围的数字按位置切成 FC / pH / CYA 候选，用户点一下确认才落库",
+      "fallback": "识别失败或置信度低时退回手输；1.0 明确不做试纸比色（颜色受光照影响，常数不可核对），页面上写明“比色请对照厂商色卡”"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "PoolCycle",
+  "slug": "poolcycle",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "poolcycle",
+  "userInterfaceStyle": "light",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.poolcycle",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Read the numbers on your pool test kit or photometer screen. Photos are processed on this iPhone and never stored or uploaded."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Latest result"
+      }
+    ]
+  ]
+}
