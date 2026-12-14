@@ -37,6 +37,8 @@
 - [x] 降级：无相机 / 无模块 / 识别失败 → 手输，不阻断任何计算
 
 ## 门禁（CI）
-- [ ] ipa 解包 `grep -raq "AppIntent"` 命中
-- [ ] ipa 解包 `grep -raq "AppleFMModule"` 命中（若启用本地模型）
-- [ ] `plutil` 读 `NSUserActivityTypes` 非空
+- [x] ipa 解包 `grep -raq "AppIntent"` 命中 —— build 49248730285 产物实测 hit（AppIntent / PoolEntity / CSSearchableIndex 均在主二进制）
+- [x] ipa 解包 `grep -raq "AppleFMModule"` 命中 —— 同上实测 hit（AppleFM pod 已进包，Pod 记录 `Installing AppleFM (1.0.0)`）
+- [x] 视觉模块进包 —— 实测 hit（`Installing VisionOCR (1.0.0)`，二进制含 VisionOCR 符号）
+- [x] 内嵌描述文件含 App Group —— `embedded.mobileprovision` 的 `com.apple.security.application-groups` = `group.com.lixing.poolcycle`；widget `AiosWidget.appex` 同在 Payload
+- [ ] `plutil` 读 `NSUserActivityTypes` 非空 —— **不适用 1.0**：Spotlight 走 AppIntents + `CSSearchableIndex`，未用 NSUserActivity 捐赠；若 1.1 接 Handoff 再补并回收此门禁
