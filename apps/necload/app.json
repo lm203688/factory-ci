@@ -8,9 +8,9 @@
   "newArchEnabled": true,
   "icon": "./assets/icon.png",
   "ios": {
-    "supportsTablet": true,
+    "supportsTablet": false,
     "bundleIdentifier": "com.lixing.necload",
-    "buildNumber": "1",
+    "buildNumber": "2",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false
     }
