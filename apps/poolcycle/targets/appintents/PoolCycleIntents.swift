@@ -179,3 +179,8 @@ struct PoolCycleShortcuts: AppShortcutsProvider {
     )
   }
 }
+
+@available(iOS 16.0, *)
+extension PoolEntity: IndexedEntity {}
+@available(iOS 16.0, *)
+extension TestLogEntity: IndexedEntity {}
