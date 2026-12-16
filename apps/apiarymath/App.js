@@ -202,7 +202,7 @@ export default function App() {
       payload = {
         title: 'Harvest',
         value: harvest.ok ? 'Take' : 'Hold',
-        caption: `Leave ${harvest.leaveFrames} frame(s)`,
+        caption: `Leave ${harvest.leaveFrames} ${harvest.leaveFrames === 1 ? 'frame' : 'frames'}`,
       };
     }
     if (!payload) return undefined;
@@ -272,13 +272,13 @@ export default function App() {
                 <Big
                   value={due.dueDate}
                   unit=""
-                  caption={`${selectedPhase.label} · every ${due.days} days · ${
+                  caption={`${selectedPhase.label} · ${due.days}-day interval · ${
                     due.status === 'ok'
-                      ? 'not yet'
+                      ? 'not due yet'
                       : due.status === 'due'
-                      ? 'due now'
+                      ? 'due today'
                       : `${due.overdueDays} days late`
-                  }. ${due.reason}`}
+                  }`}
                 />
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>Checklist for this visit</Text>
@@ -350,7 +350,7 @@ export default function App() {
                 <Big
                   value={harvest.ok ? 'Take' : 'Hold'}
                   unit=""
-                  caption={`Leave at least ${harvest.leaveFrames} frame(s) per hive. ${harvest.advice}`}
+                  caption={`Leave at least ${harvest.leaveFrames} ${harvest.leaveFrames === 1 ? 'frame' : 'frames'} per hive. ${harvest.advice}`}
                 />
               </View>
             ) : (
