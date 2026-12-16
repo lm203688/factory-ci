@@ -210,7 +210,7 @@ function harvestPlan({ phaseId, supersFilled = 0, frames = 8 }) {
   return {
     ok: true,
     leaveFrames,
-    advice: `Supers are worth pulling. Take the capped frames only and leave ${leaveFrames} frame(s) per hive as winter stores.`,
+    advice: 'Supers carry capped honey. Take the capped frames, leave the rest as winter stores.',
   };
 }
 
