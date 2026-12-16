@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import A from './src/apiary.js';
 import { publishResult, takePending } from './src/aios.js';
+import { askAi } from './modules/applemf';
 import { getTokens } from './src/shell/tokens.js';
 
 const T = getTokens('ledger');
@@ -71,6 +72,16 @@ function Big({ value, unit, caption }) {
   );
 }
 
+function Plain({ text }) {
+  if (!text) return null;
+  return (
+    <View style={styles.plainWrap}>
+      <Text style={styles.plainLabel}>In plain words</Text>
+      <Text style={styles.plain}>{text}</Text>
+    </View>
+  );
+}
+
 function Chip({ label, on, onPress }) {
   return (
     <TouchableOpacity style={[styles.chip, on ? styles.chipOn : null]} onPress={onPress}>
@@ -97,6 +108,9 @@ export default function App() {
   const [supersFilled, setSupersFilled] = useState('2');
   const [harvestFrames, setHarvestFrames] = useState('8');
   const [winterDate, setWinterDate] = useState('');
+
+  // Foundation Models 只做“翻译”：把本机已算出的结果说成人话，不产生新数字
+  const [plain, setPlain] = useState('');
 
   // 积温优先：填了 GDD 就以积温判花期，否则用手选波段
   const selectedPhase = useMemo(() => {
@@ -210,9 +224,40 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [tab, due ? due.dueDate : '', swarm ? swarm.score : 0, harvest ? String(harvest.ok) : '', hiveName]);
 
+  useEffect(() => {
+    let base = '';
+    if (tab === 'season' && due) {
+      base = `${hiveName}: next check on ${due.dueDate}, because the ${
+        selectedPhase ? selectedPhase.label : ''
+      } flow uses a ${due.days}-day interval${superAdded ? ', tightened to 5 days by the new super' : ''}.`;
+    } else if (tab === 'swarm' && swarm) {
+      base = `${hiveName}: swarm score ${swarm.score} of 100 is ${swarm.tier}, so act within ${swarm.windowDays} days.`;
+    } else if (tab === 'harvest' && harvest) {
+      base = harvest.ok
+        ? `Supers are worth pulling: take the capped frames and leave ${harvest.leaveFrames} for winter stores.`
+        : `Hold the supers for now. ${harvest.advice}`;
+    }
+    if (!base) {
+      setPlain('');
+      return undefined;
+    }
+    setPlain(base);
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const text = await askAi(
+        `Restate this beekeeping timing in one or two short sentences. Keep exactly these numbers: ${base}`,
+        'You only reword the numbers you are given. Never add treatments, doses, diagnoses, extra dates or new figures.'
+      );
+      if (!cancelled && text && text.trim()) setPlain(text.trim());
+    }, 900);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [tab, due ? due.dueDate : '', swarm ? swarm.score : 0, harvest ? String(harvest.ok) : '', hiveName]);
+
   const tabs = [
-    { key: 'season', label: 'Season' },
-    { key: 'swarm', label: 'Swarm' },
+    { key: 'season', label: 'Season' },    { key: 'swarm', label: 'Swarm' },
     { key: 'harvest', label: 'Harvest' },
   ];
 
@@ -280,6 +325,7 @@ export default function App() {
                       : `${due.overdueDays} days late`
                   }`}
                 />
+                <Plain text={plain} />
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>Checklist for this visit</Text>
                   <Text style={styles.row}>1 · Weigh the boxes: heavy means nectar is coming in.</Text>
@@ -314,6 +360,7 @@ export default function App() {
                   unit="/100"
                   caption={`Action window: ${swarm.windowDays} days. ${swarm.action}`}
                 />
+                <Plain text={plain} />
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>What the score means</Text>
                   <Text style={styles.row}>Crowded frames + drones out + a long gap = the colony is ready to leave.</Text>
@@ -352,6 +399,7 @@ export default function App() {
                   unit=""
                   caption={`Leave at least ${harvest.leaveFrames} ${harvest.leaveFrames === 1 ? 'frame' : 'frames'} per hive. ${harvest.advice}`}
                 />
+                <Plain text={plain} />
               </View>
             ) : (
               <Text style={styles.warn}>{harvestErr}</Text>
@@ -474,6 +522,15 @@ const styles = StyleSheet.create({
   row: { fontSize: T.type.body - 2, color: T.color.text, fontFamily: T.type.mono, lineHeight: 21 },
   water: { fontSize: T.type.body - 1, color: T.color.accent },
   note: { fontSize: T.type.label, color: T.color.muted, lineHeight: 18, marginTop: 10 },
+  plainWrap: { marginTop: 12, borderLeftWidth: 3, borderLeftColor: T.color.accent, paddingLeft: 10 },
+  plainLabel: {
+    fontSize: T.type.label - 1,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    color: T.color.accent,
+    marginBottom: 4,
+  },
+  plain: { fontSize: T.type.label + 1, color: T.color.text, lineHeight: 20 },
   muted: { fontSize: T.type.label + 2, color: T.color.muted, lineHeight: 19 },
   warn: { color: T.color.danger, fontSize: T.type.label + 2, marginTop: 10 },
 });
