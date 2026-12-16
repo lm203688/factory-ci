@@ -281,7 +281,11 @@ export default function App() {
         ))}
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+      >
         {tab === 'season' ? (
           <View style={styles.stack}>
             <View style={styles.card}>
@@ -439,11 +443,18 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: T.color.bg },
-  header: { paddingHorizontal: T.space.page, paddingTop: 10 },
+  page: { flex: 1, backgroundColor: T.color.bg, alignItems: 'center' },
+  header: { paddingHorizontal: T.space.page, paddingTop: 10, width: '100%', maxWidth: 760 },
   title: { fontSize: T.type.display - 10, fontWeight: '800', color: T.color.text, letterSpacing: -1 },
   sub: { fontSize: T.type.label + 1, color: T.color.muted, marginTop: 3 },
-  tabBar: { flexDirection: 'row', paddingHorizontal: T.space.page, gap: 8, marginTop: 14 },
+  tabBar: {
+    flexDirection: 'row',
+    paddingHorizontal: T.space.page,
+    gap: 8,
+    marginTop: 14,
+    width: '100%',
+    maxWidth: 760,
+  },
   tab: {
     paddingVertical: 9,
     paddingHorizontal: 16,
@@ -455,6 +466,7 @@ const styles = StyleSheet.create({
   tabOn: { backgroundColor: T.color.accent, borderColor: T.color.accent },
   tabText: { color: T.color.muted, fontSize: T.type.body - 2 },
   tabTextOn: { color: '#FBF9F4', fontWeight: '700' },
+  scroll: { width: '100%', maxWidth: 760, flex: 1 },
   body: { padding: T.space.page, paddingBottom: 56 },
   stack: { gap: T.space.gap },
   card: {
