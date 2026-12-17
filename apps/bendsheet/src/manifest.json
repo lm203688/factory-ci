@@ -1,0 +1,173 @@
+{
+  "slug": "bendsheet",
+  "displayName": "BendSheet",
+  "bundleId": "com.lixing.bendsheet",
+  "category": "Utilities",
+  "designSystem": "dense",
+  "price": {
+    "usd": 5.99
+  },
+  "jobToBeDone": "电工在现场弯 EMT/刚性管时，按管径与自己的弯管器给出偏移、点鞍、分段弯的记号位置与收缩量，并用精确值与卡片值并列，避免照错卡片的四舍五入乘数",
+  "targetUser": "商业与住宅电工、电气学徒、做管路的维护工（每天弯 1/2–1-1/4 EMT 的人）",
+  "kernel": {
+    "id": "bendsheet/bendsheet",
+    "entry": "packages/kernel/bendsheet/src/bendsheet.js",
+    "test": "packages/kernel/bendsheet/test/bendsheet.test.js",
+    "cases": 48
+  },
+  "dataAsset": [
+    "精确乘数与卡片乘数对照表：csc θ（10°=5.758770、22.5°=2.613126、30°=2.0、45°=1.414214、60°=1.154701）对电工卡片值（6.0/2.6/2.0/1.4/1.2），并列差值，直接回答“为什么我的表是 9 吋、App 给 8-5/8”",
+    "收缩量双口径：精确 tan(θ/2) 对卡片分数因子（1/16、3/16、1/4、3/8、1/2 每英寸），逐档给差值与 16 分制分数输出",
+    "三点点鞍两种模型并列：精确几何 d = h / sin θo、收缩 2h tan(θo/2)；卡片经验 2.5h 与 3/16 每英寸，都在同一屏显示",
+    "分段弯（同心/大半径）双值：沿管间距 = Rθ/n、两点弦长 = 2R sin(θ/2n)，两种量都给，不再只给一个“看着像”的数",
+    "常见手扳弯管器 take-up 提示表（1/2\"=5、3/4\"=6、1\"=8、1-1/4\"=11），明确标注“提示值，按自己弯管器实测校准”，不冒充厂商手册",
+    "英寸输入解析与输出：8 5/8 / 8-5/8 / 8.625 / 1'2 3/4 全部可读，结果按 16 分制分数输出（现场不认小数）"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "QuickBend: Conduit Bending（iTunes US 1010311475）",
+        "signal": "4.82 星 / 4,112 条评分 / 买断 $6.99",
+        "date": "2026-12-17"
+      },
+      {
+        "source": "Conduit Bender Elite - Calc（iTunes US 580768337）",
+        "signal": "4.78 星 / 1,723 条评分 / 买断 $8.99（数字水平仪另收 $5 试用）",
+        "date": "2026-12-17"
+      },
+      {
+        "source": "Conduit Bending（iTunes US 1454893458）",
+        "signal": "4.75 星 / 700 条评分 / 免费+强制广告（差评集中在广告与付费墙）",
+        "date": "2026-12-17"
+      },
+      {
+        "source": "iTunes US 搜索 conduit bending（entity=software）",
+        "signal": "在架同类 ≥10 款（QuickBend、Conduit Bender Elite、Field Bend、BendPro、iBend Pipe、Master Bender Gold 等），头部两款合计 5,835 条评分，买断价区间 $5.99–$9.99",
+        "date": "2026-12-17"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "The multiplayer for a 10 degree bend is 6 and 6x1.5 is 9” not 8 5/8” so check your math please",
+        "source": "QuickBend 3 星评论「Works great but not always accurate」（iTunes US，2026-12-17 抓取）"
+      },
+      {
+        "quote": "it's missing something critical just like a lot of others, it doesn't give you the option to change pipe sizes. Multipliers and angles are different for different sized pipe 1/4\" 3/4\" 1\" and so on.",
+        "source": "Conduit Bender Elite 1 星评论「Missing pipe sizes」（iTunes US，2026-12-17 抓取）"
+      },
+      {
+        "quote": "Digital level does not work.",
+        "source": "Conduit Bender Elite 3 星评论「Bender app is great but..」（另有 2 星「The digital level isn’t working.」，2026-12-17 抓取）"
+      },
+      {
+        "quote": "It doesn’t take the gain into account which is why we need the calculator in the first place. Useless",
+        "source": "Conduit Bending 1 星评论「Bad」（iTunes US，2026-12-17 抓取）"
+      },
+      {
+        "quote": "How are we supposed to know which marks on bender to use (arrow,star,etc) and which to do first? Asking for help",
+        "source": "QuickBend 4 星评论「Overall good」（iTunes US，2026-12-17 抓取）"
+      },
+      {
+        "quote": "it gives you a 16 13/16 in between band on a 4 1/2 inch rolled offset with 30° of been. Shouldn’t a 30° times two which is 9”",
+        "source": "Conduit Bending 3 星评论「Something is not right about this app」（iTunes US，2026-12-17 抓取）"
+      }
+    ],
+    "competitorGap": "在位者两类问题：精确派（QuickBend、Elite）算对但不说清与卡片乘数的差，用户按老卡片一对就以为算错；粗糙派漏管径、漏增益、漏收缩，还把“数字水平仪”做成坏的。我们把精确值与卡片值并列显示差值、take-up 由用户按自己弯管器输入、每个记号写清用弯管器的哪个标记（arrow/star/teardrop）与先后顺序，并用本机倾角计实测弯曲角度（不是再放一个坏掉的水平仪）。",
+    "priceBenchmark": [
+      {
+        "app": "QuickBend: Conduit Bending",
+        "price": "$6.99 一次性买断",
+        "note": "证明电工愿意为弯管计算买断付费；其 3 星差评正是乘数与卡片不符"
+      },
+      {
+        "app": "Conduit Bender Elite - Calc",
+        "price": "$8.99 买断 + 数字水平仪 $5",
+        "note": "价格上限证明品类可承受 $9 以上；水平仪失效是反复出现的差评"
+      },
+      {
+        "app": "Conduit Bending",
+        "price": "免费 + 强制广告 / 付费解锁",
+        "note": "1 星差评整片是广告与付费墙，说明免费壳在这个品类已引起反感"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-17",
+    "exactHits": 0,
+    "nearHits": [
+      "QuickBend: Conduit Bending",
+      "Conduit Bending",
+      "Conduit Bender Elite - Calc",
+      "Field Bend",
+      "BendWorks Go",
+      "iBend Pipe"
+    ],
+    "note": "BendSheet 精确同名 = 0（iTunes US，2026-12-17 实测，25 条结果逐条比对 trackName）；近似命中全部是“Bend + 描述”式命名，没有一个叫 BendSheet。刻意不带 Math 后缀，避免与自家 ApiaryMath/SaltMath/BakeMath 形成批量命名观感。副标题写死 Exact trims vs the card，直接对上差评里的乘数争执。"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "OffsetIntent",
+        "parameters": [
+          "depth",
+          "angle",
+          "start"
+        ],
+        "utterance": "在 12 寸处做个 30 度 4 寸半的偏移"
+      },
+      {
+        "name": "SaddleIntent",
+        "parameters": [
+          "height",
+          "outerAngle"
+        ],
+        "utterance": "3 寸高的三点点鞍，外边 22.5 度"
+      },
+      {
+        "name": "SegmentIntent",
+        "parameters": [
+          "totalAngle",
+          "radius",
+          "shots"
+        ],
+        "utterance": "半径 32 分 12 刀做 90 度同心弯"
+      }
+    ],
+    "entities": [
+      "BendPlanEntity",
+      "BenderSetupEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核已经算出的记号位置、间距、收缩量、精确与卡片的差值翻成一句现场话（例如“先按箭头弯 30 度，两道记号相距 9 寸，管缩 1-3/16 寸”）；禁止模型自行生成乘数、改角度、选管径、判断合规或给电气设计建议。",
+    "surfaces": [
+      "Widget：当前屏的两道记号位置与间距",
+      "控制中心控件：精确值 / 卡片值 一键切换",
+      "分享面板：把本次弯管的记号表导出给同伴"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款动作链完全不同：HVAC FieldCalc 是风管与冷媒充注、NECLoad 是 220.82 住宅负荷、SiteMath 是混凝土体积、ApiaryMath 是物候时点；本款是“管子在哪儿划线”的几何记号，输入是深度/角度/半径，输出是沿管记号位置与收缩量，数据模型（乘数/收缩/take-up）独有。",
+    "duplicatesCheckedAgainst": [
+      "hvacfield",
+      "necload",
+      "sitemath",
+      "apiarymath",
+      "solarsizer"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $5.99；无账号、无后端、无订阅、无广告 SDK；除中国大陆外全部地区；界面固定写“Field geometry only: pick the conduit and the bender per your local code and the manufacturer’s instructions”。"
+  },
+  "hardware": [
+    {
+      "name": "motion",
+      "framework": "CoreMotion (CMMotionManager deviceMotion attitude)",
+      "purpose": "弯到一半把手机贴住管身读实际倾角，与目标角度对比，省掉“再拿一个水平仪”的步骤；只提供角度读数，算术仍走本机纯函数内核",
+      "fallback": "无陀螺仪、感应器被遮挡或权限被拒时退回手动输入角度，记号与收缩结果完全一致，功能不残缺"
+    }
+  ]
+}

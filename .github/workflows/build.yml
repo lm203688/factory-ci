@@ -15,7 +15,7 @@ jobs:
     steps:
       - id: m
         run: |
-          ALL='["overtimeexact","gestacalc","zoneexact","trayexact","vaxplan","saltmath","bakemath"]'
+          ALL='["overtimeexact","gestacalc","zoneexact","trayexact","vaxplan","saltmath","bakemath","bendsheet"]'
           IN="${{ github.event.inputs.slugs }}"
           if [ -z "$IN" ] || [ "$IN" = "all" ]; then
             echo "matrix={\"slug\":$ALL}" >> "$GITHUB_OUTPUT"

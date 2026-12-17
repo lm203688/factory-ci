@@ -1,0 +1,29 @@
+{
+  "name": "BendSheet",
+  "slug": "bendsheet",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "bendsheet",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.bendsheet",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSMotionUsageDescription": "BendSheet reads the phone's tilt sensor so you can bend to the target angle without a digital level. Nothing leaves the device."
+    }
+  },
+  "plugins": [
+    "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Latest result"
+      }
+    ]
+  ]
+}
