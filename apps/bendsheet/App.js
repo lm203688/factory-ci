@@ -21,6 +21,11 @@ const ANGLES = [10, 22.5, 30, 45, 60];
 const SADDLE_OUTER = [11.25, 22.5, 30];
 
 const fmt = (v) => B.formatInches(v);
+const deg = (v) => {
+  const n = Number(v);
+  if (Number.isInteger(n)) return String(n);
+  return n.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+};
 
 function Num({ label, value, onChange, suffix, placeholder, keyboard }) {
   return (
@@ -250,7 +255,7 @@ export default function App() {
     } else if (tab === 'segment' && seg) {
       payload = {
         title: 'Per shot',
-        value: `${seg.perShotAngle}°`,
+        value: `${deg(seg.perShotAngle)}°`,
         caption: `${fmt(seg.spacingAlongPipe)} along the pipe`,
       };
     }
@@ -267,13 +272,13 @@ export default function App() {
         off.betweenMarks
       )} apart, run shrinks by ${fmt(off.shrink)}.`;
     } else if (tab === 'saddle' && sad) {
-      base = `Three point saddle ${height} in high with ${outerAngle} degree outer and ${sad.centerAngle} degree center: marks ${fmt(
-        sad.mark1
-      )}, ${fmt(sad.mark2)}, ${fmt(sad.mark3)}, shrink ${fmt(sad.shrink)}.`;
+      base = `Three point saddle ${height} in high with ${outerAngle} degree outer and ${deg(
+        sad.centerAngle
+      )} degree center: marks ${fmt(sad.mark1)}, ${fmt(sad.mark2)}, ${fmt(sad.mark3)}, shrink ${fmt(sad.shrink)}.`;
     } else if (tab === 'segment' && seg) {
-      base = `${totalAngle} degree bend at ${radius} in radius in ${seg.shots} shots: ${seg.perShotAngle} degrees per shot, ${fmt(
-        seg.spacingAlongPipe
-      )} along the pipe.`;
+      base = `${totalAngle} degree bend at ${radius} in radius in ${seg.shots} shots: ${deg(
+        seg.perShotAngle
+      )} degrees per shot, ${fmt(seg.spacingAlongPipe)} along the pipe.`;
     }
     if (!base) {
       setPlain('');
@@ -413,7 +418,7 @@ export default function App() {
                 <Big
                   value={`${fmt(sad.betweenMarks)} ×2`}
                   unit=""
-                  caption={`Center bend ${sad.centerAngle}°, outer ${sad.outerAngle}°. Card rule says ${fmt(
+                  caption={`Center bend ${deg(sad.centerAngle)}°, outer ${sad.outerAngle}°. Card rule says ${fmt(
                     sad.cardBetweenMarks
                   )} each side (2.5× height); exact geometry says ${fmt(sad.betweenMarks)}.`}
                 />
@@ -451,7 +456,7 @@ export default function App() {
             {seg ? (
               <View>
                 <Big
-                  value={`${seg.perShotAngle}°`}
+                  value={`${deg(seg.perShotAngle)}°`}
                   unit="per shot"
                   caption={`Developed length ${fmt(seg.developedLength)}`}
                 />
