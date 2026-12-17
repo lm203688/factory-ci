@@ -125,8 +125,8 @@ export default function App() {
   const [tab, setTab] = useState('offset');
   const [showCard, setShowCard] = useState(false);
 
-  const [depth, setDepth] = useState('4.5');
-  const [angle, setAngle] = useState('30');
+  const [depth, setDepth] = useState('1.5');
+  const [angle, setAngle] = useState('10');
   const [start, setStart] = useState('');
 
   const [height, setHeight] = useState('3');
@@ -450,7 +450,7 @@ export default function App() {
             <View style={styles.card}>
               <Num label="Total bend angle" value={totalAngle} onChange={setTotalAngle} suffix="°" />
               <Num label="Bend radius" value={radius} onChange={setRadius} suffix="in" />
-              <Num label="Number of shots" value={shots} onChange={setShots} suffix="n" />
+              <Num label="Number of shots" value={shots} onChange={setShots} suffix="" />
             </View>
 
             {seg ? (
