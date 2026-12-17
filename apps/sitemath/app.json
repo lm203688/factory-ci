@@ -53,6 +53,7 @@
   },
   "plugins": [
     "./plugins/withUIScene.cjs",
+    "./plugins/withSigning.cjs",
     "expo-file-system"
   ]
 }
