@@ -1,0 +1,37 @@
+{
+  "name": "VehicleVault",
+  "slug": "vehiclevault",
+  "version": "1.0.7",
+  "orientation": "portrait",
+  "scheme": "vehiclevault",
+  "userInterfaceStyle": "light",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.vehiclevault",
+    "buildNumber": "12",
+    "appleTeamId": "",
+    "infoPlist": {
+      "NSCameraUsageDescription": "Take a photo of the dashboard or a service receipt. Photos stay on this device.",
+      "ITSAppUsesNonExemptEncryption": false
+    }
+  },
+  "android": {
+    "package": "com.example.vehiclevault"
+  },
+  "plugins": [
+    "./plugins/withSigning.cjs",
+    "./plugins/withUIScene.cjs",
+    "expo-sqlite",
+    "expo-notifications",
+    "expo-secure-store",
+    [
+      "expo-camera",
+      {
+        "cameraPermission": "Take a photo of the dashboard or a service receipt. Photos stay on this device."
+      }
+    ],
+    "./plugins/withWidget.cjs"
+  ]
+}
