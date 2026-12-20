@@ -1,0 +1,29 @@
+{
+  "name": "ConduitMath",
+  "slug": "conduitmath",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "conduitmath",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.conduitmath",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false
+    }
+  },
+  "plugins": [
+    "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Last mark"
+      }
+    ],
+    "./plugins/withManualSign.cjs"
+  ]
+}

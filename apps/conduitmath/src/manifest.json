@@ -1,0 +1,62 @@
+{
+  "slug": "conduitmath",
+  "displayName": "ConduitMath",
+  "bundleId": "com.lixing.conduitmath",
+  "category": "Productivity",
+  "designSystem": "lite",
+  "price": { "usd": 6.99 },
+  "jobToBeDone": "电工在现场要把「90 度接线盒这段留多长、绕障碍要几道弯、每个弯的记号打在哪」当场算准，而不是查表估 take-up 和 shrink，弯错了只能锯掉重来",
+  "targetUser": "商业与住宅电工、EMT/Rigid 安装工、电气学徒、需要现场改管路走向的维保人员",
+  "kernel": {
+    "id": "electrical/conduit-bending",
+    "entry": "src/conduitmath.js",
+    "test": "test/conduitmath.test.js",
+    "cases": 18,
+    "verified": "2026-12-20 本机 node --test 18 组全绿"
+  },
+  "dataAsset": [
+    "9 个规格默认值：EMT 1/2–2 英寸与 Rigid 1/2–1 英寸的 shoe 半径、90 度 take-up、最小弯曲半径、单次最大角度",
+    "5 个角度预设（10/22.5/30/45/60 度）的乘数 1/sinθ 与收缩因子 (1−cosθ)/sinθ，全部由几何精确计算",
+    "车间表值（每英寸抬高 1/16、3/16、1/4、3/8、1/2）只作对照，差值超过 1/8 英寸提示表值与本机半径不一致",
+    "EMT 内径表用于 jam ratio 判定（2.8–3.2 判卡缆，>3.2 判过紧，<1.5 判装不下）",
+    "7 个纯函数：90 stub、两弯 offset、三弯 saddle、分段弯、边界检查、单次角度夹取、jam ratio"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      { "source": "iTunes Search API, US, 2026-12-20", "signal": "QuickBend $6.99 / 4115 评 / 4.82 —— 该品类付费意愿明确，6.99 价位被验证", "date": "2026-12-20" },
+      { "source": "iTunes Search API, US, 2026-12-20", "signal": "Conduit Bender Elite $8.99 / 1721 评 / 4.78、Master Bender Gold $9.99 / 441 评、iBend Pipe $5.99 / 172 评 —— 四个付费在位者，座位量级 6k+", "date": "2026-12-20" },
+      { "source": "iTunes Search API, US, 2026-12-20", "signal": "Ugly's Electrical References $12.99 / 1523 评 / 4.37 —— 电工愿为一次买断付到 12.99，并容忍 4.37 的体验", "date": "2026-12-20" }
+    ],
+    "competitorGap": "在位者把 take-up 与 shrink 写成查表常数：换一台弯管机、换一家厂的 shoe 半径，表就不对；也不提示最小半径、单次角度与 jam ratio。ConduitMath 把 shoe 半径当唯一物理输入，圆弧-切线精确求解，表值只作预填并显式对比；每个结果旁边给代换公式，现场改一个尺寸立刻重排记号。",
+    "priceBenchmark": [
+      { "app": "QuickBend: Conduit Bending", "price": "$6.99 / 4115 评 / 4.82", "note": "品类价格锚点，我们同价但主打几何可复核" },
+      { "app": "Conduit Bender Elite", "price": "$8.99 / 1721 评", "note": "证明高于 6.99 也能卖" },
+      { "app": "iBend Pipe", "price": "$5.99 / 172 评 / 4.44", "note": "低价不带口碑，说明低价不是卖点" }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-20",
+    "exactHits": 0,
+    "nearHits": ["MathGPT", "Maple Calculator", "Ugly's Electrical References", "Southwire Conduit Fill Calc"],
+    "note": "ConduitMath 在 iTunes US 无精确同名；近似命中全是数学教育或电工参考类，不同域。同域已占用不可用：QuickBend、Conduit Bender Elite、Master Bender Gold、iBend Pipe、Conduit Bending、Field Bend、BendPro"
+  },
+  "aiSurfaces": {
+    "intents": [
+      { "name": "OffsetIntent", "parameters": ["rise", "theta"], "utterance": "ten inch offset at thirty degrees, where do the marks go" },
+      { "name": "StubIntent", "parameters": ["target"], "utterance": "twelve inch stub on half inch EMT" }
+    ],
+    "entities": ["ConduitSizeEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核已算出的记号位置、收缩量、乘数转成一句现场能照做的话（例如「1/2 EMT 三十度、抬高 10 英寸：两道记号相距 20 英寸，整条短 2.68 英寸，第一道记号后留 17.32 英寸」）；禁止模型自行改数或替用户选角度",
+    "surfaces": [
+      "Widget：最近一次记号位置",
+      "控制中心控件：一键回到 Offset 页",
+      "分享面板：把记号发给同组施工的人",
+      "Siri/Shortcuts：说抬高与角度直接用 App 算"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：本款算电线管弯曲几何（圆弧-切线、记号排版），不是切削运动学（ChipMath）、板材展开（BendSheet）、土方材料（SiteMath）或住宅负荷（NECLoad）；数据模型是管径-鞋半径-角度。",
+    "duplicatesCheckedAgainst": ["chipmath", "bendsheet", "sitemath", "necload", "hvacfield"]
+  }
+}
