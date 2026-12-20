@@ -16,6 +16,7 @@
     }
   },
   "plugins": [
-    "./plugins/withAppIntents.cjs"
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs"
   ]
 }
