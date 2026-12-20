@@ -1,0 +1,29 @@
+{
+  "name": "NacMath",
+  "slug": "nacmath",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "nacmath",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.nacmath",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false
+    }
+  },
+  "plugins": [
+    "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Last NAC"
+      }
+    ],
+    "./plugins/withManualSign.cjs"
+  ]
+}

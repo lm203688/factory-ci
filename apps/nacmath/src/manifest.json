@@ -1,0 +1,62 @@
+{
+  "slug": "nacmath",
+  "displayName": "NacMath",
+  "bundleId": "com.lixing.nacmath",
+  "category": "Utilities",
+  "designSystem": "lite",
+  "price": { "usd": 6.99 },
+  "jobToBeDone": "消防报警安装商每次交付都要在竣工资料里写清 NAC 回路的电压降和电池待机容量，但现场只有面板手册和一支笔：算错就要拆线重拉，或者换一块更贵的电池",
+  "targetUser": "消防报警系统安装与维保技师、低压系统调试员、需要复核分包商计算的总包电气负责人",
+  "kernel": {
+    "id": "fire/nac-and-battery",
+    "entry": "src/nacmath.js",
+    "test": "test/nacmath.test.js",
+    "cases": 9,
+    "verified": "2026-12-20 本机 node --test 9 组全绿"
+  },
+  "dataAsset": [
+    "NEC Chapter 9 Table 8 无镀层绞合铜电阻：12/14/16/18 AWG = 1.93/3.07/4.89/7.77 Ω per 1000 ft",
+    "6 个常备电池容量档：4 / 7 / 12 / 26 / 40 / 60 Ah，按供货商实际库存取整",
+    "回路压降按 2 × I × (Ω/1000ft × ft/1000) / 并联支路数 精确计算，10 % 允许值随 24 V 系统电压换算成伏特",
+    "电池容量 = (待机 Ah + 报警 Ah) × 1.25 降额，再 × 1.2 老化余量，最后落到最近的标准容量档并给出「required / recommended」两条结论",
+    "5 类 24 V 器件典型电流（horn 40 mA / strobe 60 mA / combo 110 mA / speaker 0 / relay 25 mA），标注为编辑性默认值，要求以 datasheet 为准",
+    "纯函数 5 个：单回路压降、器件总电流与浪涌、电池容量、参数边界检查、AWG 查表"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      { "source": "iTunes Search API, US, 2026-12-20，22 个关键词分批扫描", "signal": "fire alarm battery / NAC circuit / fire alarm voltage drop 三个关键词下没有任何专用计算 App，命中全是通用计算器、电池电商工具或面板厂商配套 App", "date": "2026-12-20" },
+      { "source": "同批扫描对照", "signal": "相邻的电气计算品类（弯管 QuickBend $6.99 / 4115 评、电工参考 Ugly's $12.99 / 1523 评）证明现场技师愿意为一次买断的查算工具付 6.99–12.99", "date": "2026-12-20" }
+    ],
+    "competitorGap": "在位者是面板厂商的配套 App（只服务自家硬件）或通用欧姆定律计算器（要用户自己先算总电流、自己记得 1.25 降额和 1.2 老化余量）。NacMath 把「器件清单 → 回路压降 → 电池容量 → 采购档位」串成一条现场动作，并在同一屏给出允许值与不通过时的三条整改方向。",
+    "priceBenchmark": [
+      { "app": "通用电气计算器（多款免费）", "price": "$0", "note": "免费但要求用户自己拆解步骤，且不带电池降额与老化余量" },
+      { "app": "QuickBend: Conduit Bending", "price": "$6.99", "note": "同为现场电气计算，价格档已验证" },
+      { "app": "Ugly's Electrical References", "price": "$12.99", "note": "证明参考型工具可以卖到 12.99" }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-20",
+    "exactHits": 0,
+    "nearHits": ["NAC (nursing) 考试类 App", "Battery calculators", "Fire alarm quiz apps"],
+    "note": "NacMath 在 iTunes US 无精确同名；近似命中全是护理考试、通用电池工具或考试题库，不同域。禁用名：FireNac、AlarmNac、BatteryNac、NacCalc、NacLoad；文案中不得出现 Notifier / Simplex / Fire-Lite / Potter 等面板品牌"
+  },
+  "aiSurfaces": {
+    "intents": [
+      { "name": "CircuitIntent", "parameters": ["feet", "awg"], "utterance": "two fifty foot NAC run on fourteen gauge, what is the drop" },
+      { "name": "BatteryIntent", "parameters": ["standbyMa", "hours"], "utterance": "eighty five milliamp standby for twenty four hours, what battery" }
+    ],
+    "entities": ["NacWireEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核已经算出的压降、允许值、电池档位转成一句能照做的现场话（例如「14 AWG 250 英尺、640 mA、两条并联：压降 0.98 V，占 4.1 %，在 2.4 V 允许值内」）；禁止模型改数、替用户选线径或宣称合规",
+    "surfaces": [
+      "Widget：最近一次压降或电池档位",
+      "控制中心控件：一键回到 NAC circuit 页",
+      "分享面板：把压降结论发给调试负责人",
+      "Siri/Shortcuts：说线径与长度直接算压降"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：本款算生命安全系统的回路压降与电池待机容量，输入是线径-长度-并联支路-器件电流，输出是伏特与安时；不是管路弯曲几何（ConduitMath）、切削运动学（ChipMath）、住宅负荷（NECLoad）或土方材料（SiteMath）。",
+    "duplicatesCheckedAgainst": ["conduitmath", "chipmath", "necload", "sitemath", "bendsheet"]
+  }
+}
