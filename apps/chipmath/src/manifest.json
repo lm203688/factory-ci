@@ -1,0 +1,67 @@
+{
+  "slug": "chipmath",
+  "displayName": "ChipMath",
+  "bundleId": "com.lixing.chipmath",
+  "category": "Productivity",
+  "designSystem": "dense",
+  "price": { "usd": 6.99 },
+  "jobToBeDone": "机加工现场要把「用什么转速、走多快、钻多大的底孔、刀悬这么长会不会颤」当场算准，而不是翻 300 页手册或在手机上装一个 30 合 1 的摆设",
+  "targetUser": "CNC 铣床/车床操作者、模具与样件车间、机械加工爱好者与小型作坊、需要当场核对切削参数的技术员",
+  "kernel": {
+    "id": "machining/chipmath",
+    "entry": "src/chipmath.js",
+    "test": "test/chipmath.test.js",
+    "cases": 60,
+    "verified": "2026-12-20 本机 node --test 15 组 / 60 断言全绿"
+  },
+  "dataAsset": [
+    "材料切削速度表（硬质合金口径）：铝 400–650、黄铜 300–500、1018 碳钢 250–350、4140 合金钢 180–280、304 不锈钢 120–200、铸铁 220–350、钛 Ti-6Al-4V 80–140、塑料 500–900 sfpm",
+    "单位切削能 kc（hp/(in³/min)）：铝 0.30、黄铜 0.45、1018 碳钢 1.10、4140 1.35、304 1.60、铸铁 0.90、钛 1.90、塑料 0.25",
+    "刀柄弹性模量：HSS 29×10⁶ psi、硬质合金 90×10⁶ psi（挠度计算 I = π·D⁴/64）",
+    "公制粗牙螺纹表：M3×0.5 / M4×0.7 / M5×0.8 / M6×1.0 / M8×1.25 / M10×1.5 / M12×1.75",
+    "10 个纯函数：转速、线速度、进给、每转进给、反解每齿进给、去除率、主轴功率、包角、底孔、钻尖深、Ra、挠度、切削力、转速区间、机床夹取"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      { "source": "iTunes Search API, US, 2026-12-20", "signal": "CNC Machinist Calculator Pro $14.99 / 685 评 / 4.72 星 —— 该品类有真实付费用户，且愿为一次性买断付到两位数", "date": "2026-12-20" },
+      { "source": "iTunes Search API, US, 2026-12-20", "signal": "The Phillips Machinist 394 评 / 4.60（免费大厂工具）、Machining Advisor Pro 164 评 / 3.95、FSWizard 49 评 / 4.57 —— 装机量集中在免费企业 App", "date": "2026-12-20" },
+      { "source": "iTunes Search API, US, 2026-12-20", "signal": "Chipload: Feeds & Speeds Calc $4.99 / 0 评、ChipLoad Machinist Calculator 0 评、CutMate CNC 0 评 —— 名字占住了但没人做起来，说明需求在位者没有验证", "date": "2026-12-20" }
+    ],
+    "competitorGap": "在位者是 30 合 1 的计算器合集：给数不给依据，也不管你机床能不能跑到那个转速，更不会告诉你刀悬 2 英寸会不会颤。ChipMath 只做四件事且每件都能自证：转速→进给→功率/去除率是一串公式；底孔与钻尖深是几何；挠度是梁弯曲，输入就是同屏算出的切削力。每个输出旁边标公式，用户可以手算复核，这是合集型 App 结构上做不到的。",
+    "priceBenchmark": [
+      { "app": "CNC Machinist Calculator Pro", "price": "$14.99 一次性 / 685 评 / 4.72", "note": "品类价格天花板，我们定 $6.99 卡在半价以下" },
+      { "app": "The Phillips Machinist", "price": "免费（工具厂生态）", "note": "免费竞争者存在，但不做买断口碑" },
+      { "app": "Chipload: Feeds & Speeds Calc", "price": "$4.99 / 0 评", "note": "同价位带但零评，说明只靠名字卖不动" }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-20",
+    "exactHits": 0,
+    "nearHits": ["GogoMath", "Math Cross Master", "MathEdge Division for Kids", "Maple Calculator"],
+    "note": "ChipMath 在 iTunes US（entity=software，2026-12-20 实测）无精确同名；近似命中全是 K-12 数学教育 App，与机加工不同域。同域已占用且不可用的名字：ChipLoad Machinist Calculator、Chipload: Feeds & Speeds Calc、CutMate CNC、CNC Calculator: Speeds Feeds"
+  },
+  "aiSurfaces": {
+    "intents": [
+      { "name": "SpeedsIntent", "parameters": ["sfm", "diameterIn", "flutes", "chipLoadIn"], "utterance": "0.5 inch three flute end mill in aluminum, chip load five thou, what rpm and feed" },
+      { "name": "TapDrillIntent", "parameters": ["size", "pitch", "mode"], "utterance": "M6 by 1.0 tap, what drill size" }
+    ],
+    "entities": ["MaterialEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核已经算出的转速、进给、功率、挠度转成一句现场能照做的话（例如「0.5 英寸三刃铝件：3056 rpm、45 ipm，切削力约 1238 lbf，悬伸 2 英寸挠度 2.9 thou，先按 80% 参数试切」）；禁止模型自行改数或推算材料表",
+    "surfaces": [
+      "Widget：最近一次转速与进给",
+      "控制中心控件：一键打开转速/进给页",
+      "分享面板：把参数发给同组调机的人",
+      "锁屏实时活动：试切的分段参数（50% / 80% / 全速）"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款不同动作链：SiteMath 算土方与材料、HVAC 算冷媒与风管、PilotCalc 算航行、NECLoad 算住宅负荷；本款算切削运动学（转速/进给/包角）与刀具力学（挠度），数据模型是材料-刀具-切深，不是地块、回路或航段。",
+    "duplicatesCheckedAgainst": ["sitemath", "hvacfield", "pilotcalc", "necload", "bendsheet"],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": ["CHN"],
+    "note": "一次性买断 $6.99；无账号无后端无订阅无广告 SDK；除中国大陆外全部地区；界面注明「计算器，不是工艺卡，先在机床上按降级参数试切」"
+  }
+}
