@@ -17,6 +17,13 @@
   },
   "plugins": [
     "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Latest result"
+      }
+    ],
     "./plugins/withManualSign.cjs"
   ]
 }
