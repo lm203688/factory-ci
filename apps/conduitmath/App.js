@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import C from './src/conduitmath.js';
+import * as C from './src/conduitmath.js';
 import { publishResult, takePending } from './src/aios.js';
 import { getTokens } from './src/shell/tokens.js';
 
