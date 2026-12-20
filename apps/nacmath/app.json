@@ -17,13 +17,6 @@
   },
   "plugins": [
     "./plugins/withAppIntents.cjs",
-    [
-      "./plugins/withWidget.cjs",
-      {
-        "targetName": "AiosWidget",
-        "displayName": "Last NAC"
-      }
-    ],
     "./plugins/withManualSign.cjs"
   ]
 }
