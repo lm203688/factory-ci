@@ -18,6 +18,7 @@
     }
   },
   "plugins": [
+    "./plugins/withUIScene.cjs",
     "./plugins/withAppIntents.cjs",
     [
       "./plugins/withWidget.cjs",

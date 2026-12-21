@@ -10,12 +10,13 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.chipmath",
-    "buildNumber": "1",
+    "buildNumber": "2",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false
     }
   },
   "plugins": [
+    "./plugins/withUIScene.cjs",
     "./plugins/withAppIntents.cjs",
     [
       "./plugins/withWidget.cjs",
