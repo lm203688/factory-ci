@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as C from './src/conduitmath.js';
+import * as B from './src/bends.js';
 import { publishResult, takePending } from './src/aios.js';
 import { getTokens } from './src/shell/tokens.js';
 
@@ -19,7 +20,7 @@ const STORE_KEY = 'conduitmath:v1';
 
 const SIZE_KEYS = C.SIZES.map((s) => s.id);
 
-function Field({ label, value, onChange, suffix, hint }) {
+function Field({ label, value, onChange, suffix, hint, keyboardType }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -28,7 +29,7 @@ function Field({ label, value, onChange, suffix, hint }) {
           style={styles.input}
           value={value}
           onChangeText={onChange}
-          keyboardType="decimal-pad"
+          keyboardType={keyboardType || 'decimal-pad'}
           placeholder="0"
           placeholderTextColor={T.color.muted}
         />
@@ -76,6 +77,9 @@ export default function App() {
   const [obstacleW, setObstacleW] = useState('8');
   const [segTotal, setSegTotal] = useState('180');
   const [segMax, setSegMax] = useState('');
+
+  const [bendRise, setBendRise] = useState('1 1/2');
+  const [bendAngle, setBendAngle] = useState(30);
 
   const [loaded, setLoaded] = useState(false);
 
@@ -157,6 +161,26 @@ export default function App() {
 
   const checks = C.checksFor(size, R);
 
+  let cardOff = null;
+  let cardOffErr = '';
+  try {
+    cardOff = B.offsetCard({ depth: B.parseInches(bendRise), angle: bendAngle });
+  } catch (e) {
+    cardOffErr = e.message;
+  }
+
+  let cardSad = null;
+  try {
+    cardSad = B.saddleCard({ height: B.parseInches(bendRise) });
+  } catch (e) {
+    cardSad = null;
+  }
+
+  const multRows = B.multiplierTable();
+  const takeUpRows = Object.keys(B.TAKEUP_HINT)
+    .map(Number)
+    .sort((a, b) => a - b);
+
   useEffect(() => {
     let payload = null;
     if (tab === 'stub' && stub) {
@@ -165,16 +189,23 @@ export default function App() {
       payload = { title: 'Offset', value: `${C.__internal.fixed(off.leg)} in`, caption: `${angle} deg · ${rise} in rise` };
     } else if (tab === 'saddle' && sad) {
       payload = { title: 'Saddle', value: `+/- ${C.__internal.fixed(sad.halfSpan)} in`, caption: `${angle} deg · H ${obstacleH} in` };
+    } else if (tab === 'bends' && cardOff) {
+      payload = {
+        title: 'Offset marks',
+        value: `${B.formatInches(cardOff.between)} apart`,
+        caption: `${bendAngle} deg · ${B.formatInches(cardOff.depth)} rise`,
+      };
     }
     if (!payload) return undefined;
     const timer = setTimeout(() => publishResult(payload), 800);
     return () => clearTimeout(timer);
-  }, [tab, stub ? stub.mark : 0, off ? off.leg : 0, sad ? sad.halfSpan : 0, sizeId, angle, rise, obstacleH]);
+  }, [tab, stub ? stub.mark : 0, off ? off.leg : 0, sad ? sad.halfSpan : 0, cardOff ? cardOff.between : 0, sizeId, angle, rise, obstacleH, bendAngle]);
 
   const tabs = [
     { key: 'stub', label: 'Stub' },
     { key: 'offset', label: 'Offset' },
     { key: 'saddle', label: 'Saddle' },
+    { key: 'bends', label: 'Bends' },
   ];
 
   const fmt = C.__internal.fixed;
@@ -184,7 +215,7 @@ export default function App() {
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <Text style={styles.title}>ConduitMath</Text>
-        <Text style={styles.sub}>Stub, offset and saddle marks from the shoe radius</Text>
+        <Text style={styles.sub}>Stub, offset, saddle marks — exact geometry beside the card number</Text>
       </View>
 
       <View style={styles.tabBar}>
@@ -390,6 +421,135 @@ export default function App() {
                   </Text>
                 ))
               )}
+            </View>
+          </View>
+        ) : null}
+
+        {tab === 'bends' ? (
+          <View>
+            <View style={styles.card}>
+              <Field
+                label="Rise (fractions OK)"
+                value={bendRise}
+                onChange={setBendRise}
+                suffix="in"
+                keyboardType="default"
+                hint={`8 5/8, 8-5/8, 8.625 and 1'2 3/4 all read the same`}
+              />
+              <Text style={styles.label}>Bend angle</Text>
+              <View style={styles.row}>
+                {C.ANGLES.map((a) => (
+                  <TouchableOpacity
+                    key={a}
+                    onPress={() => setBendAngle(a)}
+                    style={[styles.chip, bendAngle === a ? styles.chipOn : null]}
+                  >
+                    <Text style={[styles.chipText, bendAngle === a ? styles.chipTextOn : null]}>{a}°</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={styles.footnote}>
+                Same offset, read against the card you already carry: the exact number first, the printed table beside
+                it, and the gap spelled out.
+              </Text>
+            </View>
+
+            {cardOff ? (
+              <View>
+                <Big
+                  value={B.formatInches(cardOff.between)}
+                  unit="between marks"
+                  hint={`Shrink ${B.formatInches(cardOff.shrink)}; lay out ${B.formatInches(cardOff.travel)} of travel for a ${B.formatInches(cardOff.depth)} rise.`}
+                />
+                <View style={styles.card}>
+                  <Row
+                    k="Exact multiplier"
+                    v={`${fmt(cardOff.between / cardOff.depth)} in per in`}
+                    note="1 / sin θ, nothing rounded"
+                  />
+                  <Row
+                    k="Card spacing"
+                    v={
+                      cardOff.cardBetween === null
+                        ? 'not on the card'
+                        : `${B.formatInches(cardOff.cardBetween)} apart`
+                    }
+                    note={
+                      cardOff.deltaBetween === null
+                        ? 'no card value for this angle'
+                        : `Card is ${B.formatInches(Math.abs(cardOff.deltaBetween))} ${cardOff.deltaBetween > 0 ? 'short' : 'long'}`
+                    }
+                  />
+                  <Row
+                    k="Shrink, exact vs card"
+                    v={
+                      cardOff.cardShrink === null
+                        ? B.formatInches(cardOff.shrink)
+                        : `${B.formatInches(cardOff.shrink)} vs ${B.formatInches(cardOff.cardShrink)}`
+                    }
+                    note={cardOff.cardShrinkLabel || 'no card value for this angle'}
+                  />
+                </View>
+              </View>
+            ) : (
+              <Text style={styles.warn}>{cardOffErr || 'Enter a rise to compare against the card.'}</Text>
+            )}
+
+            <View style={styles.card}>
+              <Text style={styles.label}>Exact vs card multiplier</Text>
+              {multRows.map((m) => (
+                <Row
+                  key={m.angle}
+                  k={`${m.angle}°`}
+                  v={`${fmt(m.exact)} exact · ${m.card === null ? '—' : fmt(m.card)} card`}
+                  note={
+                    m.delta === null
+                      ? 'no card value'
+                      : `card runs ${fmt(Math.abs(m.delta))} in per in ${m.delta > 0 ? 'low' : 'high'}`
+                  }
+                />
+              ))}
+            </View>
+
+            {cardSad ? (
+              <View style={styles.card}>
+                <Text style={styles.label}>Same rise as a 3-point saddle</Text>
+                <Row
+                  k={`${cardSad.outerAngle}° outside, ${cardSad.centerAngle}° center`}
+                  v={`${B.formatInches(cardSad.between)} apart each side`}
+                  note={`Card model says ${B.formatInches(cardSad.cardBetween)} (2.5 × height)`}
+                />
+                <Row
+                  k="Shrink"
+                  v={`${B.formatInches(cardSad.shrink)} vs ${B.formatInches(cardSad.cardShrink)}`}
+                  note="Card model is 3/16 in per in of height"
+                />
+              </View>
+            ) : null}
+
+            <View style={styles.card}>
+              <Text style={styles.label}>Which mark, in which order</Text>
+              {B.MARKER_GUIDE.map((g) => (
+                <View key={g.key} style={styles.field}>
+                  <Text style={styles.statVal}>{g.title}</Text>
+                  {g.lines.map((line) => (
+                    <Text key={line} style={styles.footnote}>
+                      {line}
+                    </Text>
+                  ))}
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.label}>Take-up to expect</Text>
+              {takeUpRows.map((t) => (
+                <Row key={t} k={`${t}" bender`} v={`${B.TAKEUP_HINT[t]} in`} note="Hint only — your shoe may differ" />
+              ))}
+              <Text style={styles.footnote}>
+                Measure your own bender once, then type that number in the Stub tab. The chip set above already fills
+                the usual 90° take-up for the selected size.
+              </Text>
             </View>
           </View>
         ) : null}

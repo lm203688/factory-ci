@@ -1,7 +1,7 @@
 {
   "name": "ConduitMath",
   "slug": "conduitmath",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "orientation": "portrait",
   "scheme": "conduitmath",
   "userInterfaceStyle": "dark",
@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.conduitmath",
-    "buildNumber": "3",
+    "buildNumber": "4",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false
     }
