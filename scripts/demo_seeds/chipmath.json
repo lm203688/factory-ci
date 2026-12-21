@@ -1,0 +1,16 @@
+{
+  "seed": [
+    { "setter": "setSfm", "value": "400" },
+    { "setter": "setFlutes", "value": "4" }
+  ],
+  "steps": [
+    [3000, "speeds", 0],
+    [8000, "speeds", 520],
+    [14000, "threads", 0],
+    [19000, "threads", 470],
+    [24000, "rigid", 0],
+    [29000, "rigid", 450],
+    [34000, "speeds", 520],
+    [40000, "speeds", 760]
+  ]
+}
