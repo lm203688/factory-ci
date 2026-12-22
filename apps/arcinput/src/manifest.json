@@ -1,0 +1,136 @@
+{
+  "slug": "arcinput",
+  "displayName": "ArcInput",
+  "bundleId": "com.lixing.arcinput",
+  "category": "Utilities",
+  "secondaryCategory": "Productivity",
+  "designSystem": "dense",
+  "price": {
+    "usd": 6.99
+  },
+  "jobToBeDone": "焊工与焊接技师在排 WPS 或现场调机时，用电压/电流/行走速度算出真实热输入（kJ/mm、kJ/in），反解「限值 1.5 kJ/mm 该走多快」，并一次给出熔敷率、每米焊丝、每米工时与成本，避免拿弧能当热输入、拿厂家卡片当标准",
+  "targetUser": "结构焊工、管道焊工、焊接技师与质检（每天要对照 WPS 热输入限值的 SMAW/GMAW/FCAW/SAW 作业）",
+  "kernel": {
+    "id": "arcinput/arcinput",
+    "entry": "src/arcinput.js",
+    "test": "test/arcinput.test.js",
+    "cases": 53
+  },
+  "dataAsset": [
+    "工艺效率系数区间表：SMAW 0.75–0.85、GMAW/FCAW 0.80–0.90、SAW 0.90–1.00、GTAW 0.60–0.75，默认取中值，可被 WPS 覆盖——这是弧能与热输入的分界线，也是现场最常混用的一个数",
+    "热输入四单位并行：kJ/mm、kJ/in、kJ/cm、J/mm，一次输入四种读数，直接对上不同 WPS 的写法",
+    "反解行走速度：给目标热输入与电压电流，算该走多快（mm/min 与 ipm 双单位），把「限 1.5 kJ/mm」变成设备上的速度刻度",
+    "熔敷与消耗：焊丝截面积 × 送丝速度 × 密度得熔敷率（kg/h），再除以行走速度得每米焊丝（kg/m）；钢/不锈钢/铝/钛/镍五种密度内置",
+    "每米成本：焊丝单价 × 每米消耗 + 工时（电弧时间 ÷ operator factor）× 时薪，报价与工艺选择能同一屏比较",
+    "碳当量 IIW 公式与预热带：C + Mn/6 + (Cr+Mo+V)/5 + (Ni+Cu)/15，按 CE 给出通用预热带（≤0.40 / 0.40–0.50 / 0.50–0.60 / >0.60），并明确标注「非标准替代表，以 WPS 为准」"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "本轮未做竞品取样（按 2026-12-09 量产线规则：需求证据降级为加分项，不做准入条件）",
+        "signal": "待补：iTunes US 搜索 heat input / weld calculator 的同类评分与价格带，M2 前补一次",
+        "date": "2026-12-22"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "待补：竞品差评取样（重点看「只给弧能不给热输入」「单位只有 kJ/in」「不能反算速度」三类）",
+        "source": "M2 前补"
+      }
+    ],
+    "competitorGap": "在位者多是把 V/A/速度塞进一个公式就出数：不给效率系数、不给单位换算、不能反解速度，也不告诉你这个数与 WPS 限值差多少。ArcInput 把「弧能 vs 热输入」的差值摆在首屏，限值用颜色分 ok / near / over 三档，同时把熔敷与每米成本算到同一屏——现场调机与报价一次做完。",
+    "priceBenchmark": [
+      {
+        "app": "待补（M2 前取样 3 款同类）",
+        "price": "预计 $4.99–$8.99 买断区间",
+        "note": "按矩阵工具款定价带推定，取样后校正"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-22",
+    "exactHits": 0,
+    "nearHits": [
+      "ArcGIS Field Maps",
+      "ArcGIS Survey123",
+      "Scaniverse - 3D Scanner",
+      "Morpholio Trace - Sketch CAD",
+      "Yandex Navi"
+    ],
+    "note": "ArcInput 精确同名 = 0（iTunes US，2026-12-22 实测，10 条结果逐条比对 trackName）；近似命中全是 ArcGIS / Arc 前缀的 GIS 与扫描类，与焊接域无关。命名不带 Math/Exact 后缀，符合 12-21 命名新规。"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "HeatInputIntent",
+        "parameters": [
+          "voltage",
+          "current",
+          "travelSpeed",
+          "process"
+        ],
+        "utterance": "GMAW 25 伏 200 安走 200，热输入多少"
+      },
+      {
+        "name": "TravelSpeedIntent",
+        "parameters": [
+          "targetHeatInput",
+          "voltage",
+          "current"
+        ],
+        "utterance": "WPS 限 1.5 千焦每毫米，25 伏 200 安该走多快"
+      },
+      {
+        "name": "WpsLimitIntent",
+        "parameters": [
+          "heatInput",
+          "limit"
+        ],
+        "utterance": "1.6 对 1.5 的限值，超了多少"
+      }
+    ],
+    "entities": [
+      "WpsEntity",
+      "HeatInputRunEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核已经算出的热输入、限值差额、熔敷与每米消耗翻成一句现场话（例如「这条 1.28 千焦每毫米，对 1.5 的限值还有 0.22 余量；按 200 走速每米要 0.22 公斤焊丝」）；禁止模型自行生成效率系数、改公式、判断工艺合规或给焊接工艺评定结论。",
+    "surfaces": [
+      "Widget：当前工艺与热输入 / 限值余量",
+      "控制中心控件：kJ/mm ↔ kJ/in 一键切换",
+      "分享面板：把本次参数与结果导出给班组或质检"
+    ]
+  },
+  "redLines": {
+    "sameness": "与已上架款动作链不同：ChipMath 是机加工切削参数（转速/进给/切除率）、HVAC FieldCalc 是风管与冷媒充注、NECLoad 是住宅负荷、SiteMath 是混凝土体积、ConduitMath 是弯管记号几何；ArcInput 输入是焊接电参数与行走速度，输出是热输入、限值余量、熔敷与每米成本，数据模型（效率系数/熔敷/CE）独有。",
+    "duplicatesCheckedAgainst": [
+      "chipmath",
+      "hvacfield",
+      "necload",
+      "sitemath",
+      "conduitmath",
+      "nacmath"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "note": "一次性买断 $6.99；无账号、无后端、无订阅、无广告 SDK；除中国大陆外全部地区（174/175，CHN 因无 ICP 不可售）。首屏固定写「数值参考：热输入与限值以你的 WPS 与适用标准为准，本 App 不替代工艺评定」。"
+  },
+  "hardware": [
+    {
+      "name": "motion",
+      "framework": "CoreMotion via expo-sensors DeviceMotion",
+      "purpose": "Torch angle card：把手机贴住焊枪读一个行走角，仅作参考读数，不参与热输入计算",
+      "fallback": "无陀螺仪或权限被拒时隐藏该卡片，主流程不变"
+    },
+    {
+      "name": "camera",
+      "framework": "AVFoundation + VisionKit（VNRecognizeTextRequest）——1.1 计划，1.0 不启用",
+      "purpose": "对准焊机显示屏读电压/电流并预填；算术仍走本机纯函数内核",
+      "fallback": "1.0 只做手动输入，不申请相机权限，避免 2.1 出现半成品功能"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "ArcInput",
+  "slug": "arcinput",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "arcinput",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.arcinput",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSMotionUsageDescription": "ArcInput reads the phone's motion sensor only when you open the torch-angle card, to show a travel angle. Nothing leaves the device."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    [
+      "./plugins/withWidget.cjs",
+      {
+        "targetName": "AiosWidget",
+        "displayName": "Latest result"
+      }
+    ]
+  ]
+}
