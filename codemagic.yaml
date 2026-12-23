@@ -1,0 +1,119 @@
+# Codemagic CI — AppGallery factory (Expo apps → signed ipa → TestFlight)
+# 用法：在 Codemagic 里手动开始构建，指定环境变量 APP_SLUG（如 arcinput）。
+# 需要的环境变量组（在 Codemagic 应用设置里配置，同一组名为 appstore）：
+#   ASC_KEY_B64  AuthKey_3K649N47PH.p8 的 base64
+#   ASC_KEY_ID   3K649N47PH
+#   ASC_ISSUER   06f76b21-eb9c-462e-982e-2632007dacc5
+#   TEAM_ID      98KA35Y747
+
+workflows:
+  ios-release:
+    name: iOS release (slug)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+      groups:
+        - appstore
+      vars:
+        APP_SLUG: arcinput
+    cache:
+      cache_paths:
+        - $HOME/Library/Caches/CocoaPods
+        - $HOME/.npm
+    scripts:
+      - name: Show toolchain
+        script: |
+          set -e
+          xcodebuild -version
+          xcodebuild -showsdks | grep -o 'iphoneos[0-9][0-9.]*' | head -1
+          node -v
+      - name: Enforce iOS 27 SDK (ITMS-90725 guard)
+        script: |
+          set -e
+          SDKS=$(xcodebuild -showsdks 2>/dev/null | grep -o 'iphoneos[0-9][0-9.]*' | head -1)
+          if [ -z "${SDKS:-}" ]; then echo "No iphoneos SDK"; exit 1; fi
+          MAJ=${SDKS#iphoneos}; MAJ=${MAJ%%.*}
+          echo "iOS SDK major = $MAJ"
+          if [ "$MAJ" -lt 27 ]; then echo "iOS SDK $MAJ < 27 - would hit ITMS-90725"; exit 1; fi
+      - name: Install JS deps
+        script: |
+          set -e
+          cd "apps/$APP_SLUG"
+          npm install --no-audit --no-fund
+      - name: Kernel golden tests
+        script: |
+          set -e
+          cd "apps/$APP_SLUG"
+          node --test test/*.test.js
+      - name: Prebuild iOS project
+        script: |
+          set -e
+          cd "apps/$APP_SLUG"
+          npx expo prebuild --platform ios --clean --non-interactive
+      - name: Pod install
+        script: |
+          set -e
+          cd "apps/$APP_SLUG/ios"
+          pod install --repo-update
+      - name: Write ASC API key
+        script: |
+          set -e
+          mkdir -p "$HOME/private_keys"
+          printf '%s' "$ASC_KEY_B64" | base64 --decode > "$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          chmod 600 "$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          echo "key bytes: $(wc -c < "$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8")"
+      - name: Archive (automatic signing)
+        script: |
+          set -e
+          cd "apps/$APP_SLUG"
+          WS=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "workspace=$WS scheme=$SCHEME"
+          xcodebuild archive \
+            -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic
+      - name: Export ipa
+        script: |
+          set -e
+          cd "apps/$APP_SLUG"
+          cat > ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER"
+          ls -lh build/export
+      - name: Upload to App Store Connect
+        script: |
+          set -e
+          cd "apps/$APP_SLUG"
+          IPA=$(ls build/export/*.ipa | head -1)
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER" --verbose
+    artifacts:
+      - apps/$APP_SLUG/build/export/*.ipa
+      - $HOME/Library/Logs/gym/*.log
