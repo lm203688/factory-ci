@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.apiarymath",
-    "buildNumber": "2",
+    "buildNumber": "3",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSMicrophoneUsageDescription": "Used only to dictate a one-line hive check (frame count, drones seen) when your hands are gloved. Audio never leaves the device.",
