@@ -1,0 +1,25 @@
+{
+  "name": "SnowLoad",
+  "slug": "snowload",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "snowload",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.snowload",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSLocationWhenInUseUsageDescription": "Used once to name the county you are standing in so you can look up its ground snow load. The coordinate never leaves the device and no lookup is sent anywhere.",
+      "NSMotionUsageDescription": "Used only when you lay the phone on a roof plane to read its pitch. Sensor samples stay on the device."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs"
+  ]
+}
