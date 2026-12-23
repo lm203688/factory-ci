@@ -1,0 +1,25 @@
+{
+  "name": "RollRadius",
+  "slug": "rollradius",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "rollradius",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.rollradius",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Scan a tire sidewall to read the size code instead of typing it. Photos are processed on device and never leave it.",
+      "NSLocationWhenInUseUsageDescription": "Used only during a calibration run to compare GPS speed with the speedometer. The route never leaves the device."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs"
+  ]
+}

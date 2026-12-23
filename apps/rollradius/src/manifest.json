@@ -1,0 +1,69 @@
+{
+  "slug": "rollradius",
+  "displayName": "RollRadius",
+  "bundleId": "com.lixing.rollradius",
+  "category": "Utilities",
+  "designSystem": "dense",
+  "price": { "usd": 5.99 },
+  "jobToBeDone": "换一套轮胎、换一个轮毂尺寸之后，里程表和传动比就全对不上了：轮胎店给的是尺寸串，车主要的是每英里转数、真实车速和对应转速，店里没人愿意现场算一遍",
+  "targetUser": "轮胎店与改装店技师、想把表速修准的自驾车主、做传动比匹配的越野与农用机械使用者",
+  "kernel": {
+    "id": "auto/tire-rolling-geometry",
+    "entry": "src/rollradius.js",
+    "test": "test/rollradius.test.js",
+    "cases": 19,
+    "verified": "2026-12-23 本机 node --test 19 组全绿"
+  },
+  "dataAsset": [
+    "尺寸解析三分支：公制 205/55R16（含 LT/P/ST/IF/VF 前缀与载重指数）、浮力式 35x12.50R17、英寸式 31/10.50R15",
+    "有效滚动半径系数 0.96 / 0.97 / 0.98 三档可选，默认 0.97，并同时给出名义直径下的每英里转数做对照",
+    "载重指数 60–120 对应千克查表（含线性插值），配英寸输出",
+    "由实测反推：给定距离与转数直接求有效周长、直径与每英里转数，用于 GPS 或标线校准",
+    "换胎表速误差：actual = indicated × (revsOld / revsNew)，同时给出百分比与换算后的实际车速",
+    "传动比-转速联动：rpm = mph × 齿比 × 终传比 × 336 / 轮胎直径（英寸），并给出 70 mph 巡航转速",
+    "轮辋宽度窗口按断面宽度 70–90 % 取整到 0.5 in"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes Search API, US · 2026-12-22 批次立项查重（见 项目\\下一批开发-2026-12-22\\批次-10款-无重复.md）",
+        "signal": "RollRadius 精确同名命中 0；同类产品多为综合轮胎尺寸换算，缺少「每英里转数 + 换胎表速误差 + 传动比转速」一条链",
+        "date": "2026-12-22"
+      }
+    ],
+    "competitorGap": "在位者只做直径/周长换算，不把每英里转数、换胎后的表速误差与巡航转速连起来；技师实际要同时改表、改齿比、选轮辋宽度，本款一屏给全。",
+    "priceBenchmark": [
+      { "app": "通用 Tire Size Calculator（多款）", "price": "$0–2.99", "note": "只给直径与周长，无转数/表速/传动链" },
+      { "app": "工程计算类买断款（QuickBend 等）", "price": "$6.99", "note": "同域现场计算已验证 6.99 档" }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-22",
+    "exactHits": 0,
+    "nearHits": ["Tire Size Calculator 系列", "Gear ratio calculators", "Speedometer correction tools"],
+    "note": "不得使用 TireMath / TireCalc 等易撞名；文案不出现任何轮胎品牌（Michelin / Goodyear / BFGoodrich 等）"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "RollingRadiusIntent",
+        "parameters": ["size"],
+        "utterance": "rolling radius for 235 over 75 on fifteen"
+      },
+      { "name": "SpeedErrorIntent", "parameters": ["oldSize", "newSize"], "utterance": "how far off is my speedo going from 225/65R17 to 245/70R17" }
+    ],
+    "entities": ["TireSizeEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核已算出的直径、每英里转数、表速误差与转速转成一句能照做的话（例如「比原厂高 2.1 %，表显 70 时实际 71.5 mph，年检前建议改表」）；禁止改数、禁止替用户判断是否合法改装",
+    "surfaces": [
+      "Widget：当前轮胎每英里转数",
+      "控制中心控件：一键回到 Rolling radius 页",
+      "分享面板：把表速误差发给车主",
+      "Siri/Shortcuts：说尺寸直接算转数"
+    ]
+  },
+  "redLines": {
+    "sameness": "与 VehicleVault（保养与里程账本）不同：本款只做轮胎几何与传动链，输入尺寸串，输出直径、转数、表速误差、转速，不记账、不提醒保养；与 ChipMath（切削）、ConduitMath（弯管）不同域。",
+    "duplicatesCheckedAgainst": ["vehiclevault", "chipmath", "conduitmath", "arcinput", "pilotcalc"]
+  }
+}
