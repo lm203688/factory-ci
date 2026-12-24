@@ -9,7 +9,8 @@ private enum AIOSStore {
     return "group." + id
   }
 
-  static func defaults() -> UserDefaults? { UserDefaults(suiteName: appGroup) }
+  // 无 app-group entitlement 时回落 standard（Intent 与主 App 同进程同 Bundle，完全等价）
+  static func defaults() -> UserDefaults? { UserDefaults(suiteName: appGroup) ?? UserDefaults.standard }
 
   static func setPending(intent: String, params: [String: String]) {
     let payload: [String: Any] = ["intent": intent, "params": params]

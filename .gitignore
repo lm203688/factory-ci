@@ -1,0 +1,8 @@
+node_modules/
+apps/*/node_modules/
+apps/*/package-lock.json
+apps/*/ios/
+apps/*/android/
+apps/*/build/
+*.log
+log*.txt

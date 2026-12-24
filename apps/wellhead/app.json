@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.wellhead",
-    "buildNumber": "1",
+    "buildNumber": "2",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSCameraUsageDescription": "Used only to read the model, head and flow printed on a pump nameplate. The frame is read on the device and never uploaded.",
@@ -24,3 +24,4 @@
     "./plugins/withReleaseSigning.cjs"
   ]
 }
+
