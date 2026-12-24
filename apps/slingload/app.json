@@ -1,5 +1,5 @@
 {
-  "name": "SlingLoad",
+  "name": "SlingLoad Rigging",
   "slug": "slingload",
   "version": "1.0.0",
   "orientation": "portrait",
@@ -25,3 +25,4 @@
     "./plugins/withReleaseSigning.cjs"
   ]
 }
+

@@ -376,7 +376,7 @@ export default function App() {
                     <Row
                       k="Smallest size that holds"
                       v={calc.sizeSuggestion}
-                      note={`for ${fixed(calc.maxTension / calc.hitchFactor, 0)} lb vertical, ${calc.hitch}`}
+                      note={`rated for ${fixed(calc.maxTension / calc.hitchFactor, 0)} lb vertical`}
                       accent
                     />
                   ) : null}
