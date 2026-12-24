@@ -1,0 +1,26 @@
+{
+  "name": "WellHead",
+  "slug": "wellhead",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "wellhead",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.wellhead",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Used only to read the model, head and flow printed on a pump nameplate. The frame is read on the device and never uploaded.",
+      "NSLocationWhenInUseUsageDescription": "Used only to stamp your own well log with the site location. The coordinate never leaves the device."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs",
+    "./plugins/withReleaseSigning.cjs"
+  ]
+}
