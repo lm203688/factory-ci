@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.slingload",
-    "buildNumber": "1",
+    "buildNumber": "2",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSCameraUsageDescription": "Used only to read the working load limit printed on a sling tag. The frame is read on the device and never uploaded.",
@@ -25,4 +25,5 @@
     "./plugins/withReleaseSigning.cjs"
   ]
 }
+
 
