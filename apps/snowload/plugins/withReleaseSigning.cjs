@@ -27,7 +27,9 @@ function withSigningConfig(config) {
       if (pid !== bundleId) return;
       if (name && name !== 'Release') return;
       bs.CODE_SIGN_STYLE = 'Automatic';
-      bs.CODE_SIGN_IDENTITY = '"Apple Distribution"';
+      // 身份不要写死：CLI 已传 CODE_SIGN_STYLE=Automatic，写死 "Apple Distribution"
+      // 会被 Xcode 判成 conflicting provisioning settings。身份交给自动签名决定。
+      delete bs.CODE_SIGN_IDENTITY;
       touched += 1;
     });
     console.log(`[withReleaseSigning] distribution identity on ${touched} config(s) for ${bundleId}`);
