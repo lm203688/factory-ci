@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.snowload",
-    "buildNumber": "1",
+    "buildNumber": "2",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSLocationWhenInUseUsageDescription": "Used once to name the county you are standing in so you can look up its ground snow load. The coordinate never leaves the device and no lookup is sent anywhere.",
@@ -24,4 +24,3 @@
     "./plugins/withReleaseSigning.cjs"
   ]
 }
-
