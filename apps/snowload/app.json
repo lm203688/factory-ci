@@ -20,6 +20,8 @@
   "plugins": [
     "./plugins/withUIScene.cjs",
     "./plugins/withAppIntents.cjs",
-    "./plugins/withManualSign.cjs"
+    "./plugins/withManualSign.cjs",
+    "./plugins/withReleaseSigning.cjs"
   ]
 }
+
