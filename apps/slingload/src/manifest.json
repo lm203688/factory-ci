@@ -1,0 +1,84 @@
+{
+  "slug": "slingload",
+  "displayName": "SlingLoad",
+  "bundleId": "com.lixing.slingload",
+  "category": "Utilities",
+  "designSystem": "lite",
+  "price": { "usd": 6.99 },
+  "jobToBeDone": "吊装前必须算清每条腿到底吃多少力：倾角一压到 45° 以下，同样 2 吨负载单腿张力就翻倍；再叠加锁扣 0.8 降额、重心偏移与吊索规格，现场靠记忆和手机余量估算必出事",
+  "targetUser": "钢结构与设备安装的起重工与信号工、小型吊装承包商、需要复核吊装方案的现场安全员与施工主管",
+  "kernel": {
+    "id": "rigging/asme-b30.9-sling-tension",
+    "entry": "src/slingload.js",
+    "test": "test/slingload.test.js",
+    "cases": 38,
+    "verified": "2026-12-24 本机 node --test 38 组全绿"
+  },
+  "dataAsset": [
+    "单腿垂直 WLL 三张表：钢丝绳 6×19 IWRC EIPS（1/4–1 英寸，破断强度取 5 倍设计系数）、双层合成纤维扁带（1–6 英寸）、80 级链条（5/16–3/4 英寸）",
+    "吊挂型式降额系数：垂直 1.0 / 锁扣 0.8 / 兜吊 2.0（ASME B30.9 的容量口径）",
+    "腿角效率（相对水平面）：90° 1.000、60° 0.866、45° 0.707、30° 0.500、15° 0.259，任意角度按正弦连续取",
+    "单腿张力 T = 单腿承重 / sin θ，附四腿均分与单腿整载两种工况",
+    "重心偏移按杠杆法则分配：腿 1 取 b/(a+b)、腿 2 取 a/(a+b)，再各自除 sin θ",
+    "四点矩形吊点用双线性分配（归一化），CoG 越出吊点范围自动贴边",
+    "向内挤压合力 H = T·cos θ（每条腿），汇成总挤压值提示需要撑杆或负载自身抵抗",
+    "反向选型：由需要的单腿容量（已折算吊挂型式）反查最小可用规格，表不够时返回 null",
+    "单位闭环：lb↔kg、lb↔ton、lb↔kN、体积×密度→重量（钢 490 pcf / 混凝土 150 pcf）"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes Search API, US · 2026-12-22 批次立项查重（见 项目\\下一批开发-2026-12-22\\批次-10款-无重复.md）",
+        "signal": "SlingLoad 精确同名命中 0（原拟 LiftPlan 因同名 App 弃用）；在位多为「sling tension calculator」单值输出，缺吊挂型式降额与重心偏移分配",
+        "date": "2026-12-22"
+      }
+    ],
+    "competitorGap": "在位工具只算「张力 = 负载 / 腿数 / 角度」一层，不把锁扣/兜吊的容量折减、重心偏移后两条腿的差别、以及反选规格放在同一屏；现场要的正是这几项联动。",
+    "priceBenchmark": [
+      { "app": "通用 rigging calculator（多款）", "price": "$0–3.99", "note": "单一角度修正，无降额链与重心分配" },
+      { "app": "吊装/起重专业买断款", "price": "$9.99+", "note": "同域专业款已验证 9.99 档；本款取 6.99 切入" }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-24",
+    "exactHits": 0,
+    "nearHits": ["Sling Calculator", "Rigging Calculator", "Load Angle Factor"],
+    "note": "不再使用 LiftPlan / SlingMath 等易撞名；文案不出现任何品牌（Crosby / Lift-All / Kito 等），只引 ASME B30.9 编号"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "SlingTensionIntent",
+        "parameters": ["weight", "legs", "angle"],
+        "utterance": "sling tension for 4000 pounds on two legs at 60 degrees"
+      },
+      {
+        "name": "ChokerCapacityIntent",
+        "parameters": ["type", "size"],
+        "utterance": "choker capacity of half inch wire rope"
+      }
+    ],
+    "entities": ["SlingSetupEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核结果翻译成可执行的一句话：控制腿是哪条、单腿张力与额定容量差多少、倾角是否已跌破 45°、重心偏移是否需要重新挂点；禁止改数、禁止替用户判断吊装是否获批",
+    "surfaces": [
+      "Widget：本次吊装单腿最大张力与利用率",
+      "控制中心控件：一键回到 Rig 页",
+      "分享面板：把张力、绳径与倾角一起发给信号工",
+      "Siri/Shortcuts：说重量与腿数直接出单腿张力"
+    ]
+  },
+  "hardware": {
+    "allowed": [
+      "动作传感器/倾角：把手机贴在吊索上直接读实际倾角（替代目测角度盘）",
+      "相机 OCR：读吊索标签上的 WLL 与规格字样",
+      "GPS：仅用于在日志里记录作业地点，不上传"
+    ],
+    "excluded": ["UWB", "红外", "NFC 支付门禁", "经典蓝牙"]
+  },
+  "redLines": {
+    "sameness": "与 ArcInput（焊接热输入）、SnowLoad（屋面雪载）、ConduitMath（弯管）、ChipMath（切削）、VehicleVault（保养台账）不同域；本款只做吊索受力与额定容量核对，不做吊车选型/工况表、不做每日检查表。",
+    "duplicatesCheckedAgainst": ["arcinput", "snowload", "conduitmath", "chipmath", "vehiclevault", "roadproof"],
+    "disclaimer": "首屏固定声明：非厂家载荷表替代品，实际吊装须以吊索标签额定值、ASME B30.9 与现场持证人员判定为准"
+  }
+}
