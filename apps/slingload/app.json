@@ -1,0 +1,27 @@
+{
+  "name": "SlingLoad",
+  "slug": "slingload",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "slingload",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.slingload",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Used only to read the working load limit printed on a sling tag. The frame is read on the device and never uploaded.",
+      "NSMotionUsageDescription": "Used only when you hold the phone against a sling to read its angle from horizontal. Sensor samples stay on the device.",
+      "NSLocationWhenInUseUsageDescription": "Used only to stamp your own lift log with where the pick was made. The coordinate never leaves the device."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs",
+    "./plugins/withReleaseSigning.cjs"
+  ]
+}

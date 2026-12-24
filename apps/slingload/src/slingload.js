@@ -165,8 +165,9 @@ function evaluate(input) {
   const factor = hitchFactor(hitch);
 
   // load per leg: symmetric by default, otherwise the CoG lever rule on two points
+  const cogUsed = !!(i.cog && (i.cog.dist1 !== undefined || i.cog.dist2 !== undefined));
   let legLoads;
-  if (i.cog && (i.cog.dist1 !== undefined || i.cog.dist2 !== undefined)) {
+  if (cogUsed) {
     const split = cgSplitTwo(weightLb, i.cog.dist1, i.cog.dist2);
     legLoads = [split.load1, split.load2];
   } else if (legs > 1) {
@@ -213,7 +214,7 @@ function evaluate(input) {
 
   return {
     weightLb, legs: Math.round(legs), angle, hitch, hitchFactor: factor,
-    legLoads, tensions, maxTension, totalTension,
+    cogUsed, legLoads, tensions, maxTension, totalTension,
     wll, wllHitched: wllHitch, utilization: util, pass,
     sizeSuggestion, horizontal: hForce, totalHorizontal,
     angleEfficiency: eff,
