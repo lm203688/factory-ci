@@ -1,0 +1,90 @@
+{
+  "slug": "wellhead",
+  "displayName": "WellHead",
+  "bundleId": "com.lixing.wellhead",
+  "category": "Utilities",
+  "designSystem": "water",
+  "price": { "usd": 6.99 },
+  "jobToBeDone": "换泵或加罐之前必须算清这口井到底要多少总扬程：动水位一降、管路一细、压力开关一调，同一台泵的出水就掉一大截；靠铭牌上的额定点拍脑袋，装上去就是短循环和抽空",
+  "targetUser": "乡村自建房与农场的井泵安装工、水井钻探与泵 service 技师、自己换泵的房主、以及需要复核水泵选型的水处理施工方",
+  "kernel": {
+    "id": "water/well-pump-tdh-and-tank",
+    "entry": "src/wellhead.js",
+    "test": "test/wellhead.test.js",
+    "cases": 42,
+    "verified": "2026-12-24 本机 node --test 42 组全绿"
+  },
+  "dataAsset": [
+    "Hazen-Williams 摩擦（美制）：hf = 10.42·L·Q^1.852 / (C^1.852·d^4.87)，Q 为 gpm、d 为英寸、L 为英尺；C 取 PVC 150 / PE 140 / 镀锌钢 120",
+    "管道内径表：PVC Schedule 40（3/4–4 英寸 8 档）、PVC Schedule 80（同 8 档）、PE DR11（3/4–2 英寸 5 档）",
+    "总扬程 TDH = 动水位 + 出水位抬高 + 压力水头（psi×2.309）+ 摩擦损失；SI 同步给 m / kPa / L·min⁻¹ / m³·h⁻¹",
+    "泵曲线库 9 条（10/15/20/25/35/50/75/100/120 gpm 系列）：给定关死扬程与额定点扬程，按二次曲线 H = H0 − kQ² 插值，run-out 流量由 k 反解",
+    "工况点：泵曲线与系统曲线（静扬程 + 摩擦）二分求交，无交点时返回 feasible=false 并给警告",
+    "压力罐：定压预充的可压缩空气罐 drawdown = V·(P_pre+14.7)·(1/(P_in+14.7) − 1/(P_out+14.7))",
+    "循环次数：run = drawdown/(泵流量−需求)、off = drawdown/需求，cycles/h = 60/(run+off)；>6 次/小时告警",
+    "反算罐容：给定泵流量、需求与目标循环上限，先解所需 drawdown，再按当前压开关的 drawdown 比例折算总容积",
+    "井比容量：gpm / ft 降深；水马力 = Q·TDH/3960",
+    "警示链：泵下深浅于动水位+10 ft、泵距井底<5 ft、循环>6 次/h、工况流量<需求、静扬程超过关死扬程"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes Search API, US · 2026-12-22 批次立项查重（见 项目\\下一批开发-2026-12-22\\批次-10款-无重复.md）",
+        "signal": "well pump / pressure tank 类在位工具多为单一 TDH 计算器或厂商选型页，缺「泵曲线与系统曲线交点 + 罐循环次数」同屏联动",
+        "date": "2026-12-22"
+      }
+    ],
+    "competitorGap": "在位工具要么只算扬程、要么只算罐容；现场真正要判断的是「这台泵在这个动水位下出多少水、这个罐一小时启停几次」，两件事必须同屏且互相影响。",
+    "priceBenchmark": [
+      { "app": "通用 pump calculator（多款）", "price": "$0–3.99", "note": "只给扬程或缺曲线库" },
+      { "app": "水系统专业买断款", "price": "$9.99+", "note": "同域专业款在 9.99 档；本款取 6.99 切入" }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-24",
+    "exactHits": 0,
+    "nearHits": ["Well Pump Calculator", "Pump Sizing", "Pressure Tank Sizing"],
+    "note": "M3 建档前用 ASC /iris 建单复核一次；文案不出现任何泵厂品牌（Goulds / Grundfos / Franklin 等），曲线库标注为代表性曲线"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "WellTdhIntent",
+        "parameters": ["pumpingLevel", "rise", "pressure", "pipeSize", "pipeLength"],
+        "utterance": "total dynamic head for a well pumping level of 120 feet, 40 psi and 220 feet of one inch pipe"
+      },
+      {
+        "name": "PumpSuggestionIntent",
+        "parameters": ["wellDepth", "pumpingLevel", "pressure", "demand"],
+        "utterance": "which pump series fits a 260 foot well at 5 gallons a minute"
+      },
+      {
+        "name": "TankCyclesIntent",
+        "parameters": ["tankGal", "cutIn", "cutOut", "pumpGpm", "demand"],
+        "utterance": "how often will a 44 gallon tank cycle with a 15 gallon pump"
+      }
+    ],
+    "entities": ["WellSetupEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核结果翻成一句可执行的话：这台泵在此动水位下出多少水、差多少才够需求、罐为什么短循环、下一个该换的是泵还是罐；禁止改数、禁止替用户判断是否该动工",
+    "surfaces": [
+      "Widget：当前 TDH 与工况流量",
+      "控制中心控件：一键回到 TDH 页",
+      "分享面板：把 TDH、工况流量与罐循环次数发给施工方",
+      "Siri/Shortcuts：说井深与动水位直接给泵系列建议区间"
+    ]
+  },
+  "hardware": {
+    "allowed": [
+      "相机 OCR：读泵铭牌上的型号、扬程、流量与马力",
+      "GPS：仅用于在日志里记录井位，不上传",
+      "动作传感器/倾角：不用于本款核心计算（保留给现场照片的水平校核）"
+    ],
+    "excluded": ["UWB", "红外", "NFC 支付门禁", "经典蓝牙"]
+  },
+  "redLines": {
+    "sameness": "与 SiteMath（混凝土/场地材料）、ConduitMath（弯管）、NECLoad（电气负荷）、PoolCycle（池水循环）不同域；本款只做井泵扬程、泵曲线工况点与压力罐循环，不含水质检测、不含泵厂选型表。",
+    "duplicatesCheckedAgainst": ["sitemath", "conduitmath", "necload", "poolcycle", "hvac-fieldcalc"],
+    "disclaimer": "首屏固定声明：代表性泵曲线与估算值，安装前须用泵厂曲线、井测试数据与当地规范复核"
+  }
+}
