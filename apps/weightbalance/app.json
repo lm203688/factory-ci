@@ -1,0 +1,26 @@
+{
+  "name": "WeightBalance",
+  "slug": "weightbalance",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "weightbalance",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.weightbalance",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Used only to read the empty weight and arm printed on a weight and balance report or placard. Text is recognised on device and never uploaded.",
+      "NSLocationWhenInUseUsageDescription": "Used only to note which airport a load sheet was made at. The coordinate never leaves the device."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs",
+    "./plugins/withReleaseSigning.cjs"
+  ]
+}

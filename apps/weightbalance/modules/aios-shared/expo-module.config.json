@@ -1,0 +1,11 @@
+{
+  "platforms": ["apple", "ios"],
+  "apple": {
+    "modules": ["AiosSharedModule"],
+    "podspecPath": "ios/AiosShared.podspec"
+  },
+  "ios": {
+    "modules": ["AiosSharedModule"],
+    "podspecPath": "ios/AiosShared.podspec"
+  }
+}

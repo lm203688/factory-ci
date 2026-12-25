@@ -1,0 +1,90 @@
+{
+  "slug": "weightbalance",
+  "displayName": "WeightBalance",
+  "bundleId": "com.lixing.weightbalance",
+  "category": "Utilities",
+  "designSystem": "sky",
+  "price": { "usd": 6.99 },
+  "jobToBeDone": "起飞前那一张载重平衡表必须当场算完：人坐哪、行李多少、油加几加仑，重心落在包线哪一侧，烧完油之后又漂到哪里；拿纸笔在机翼下算三遍，错一个力臂就要重排行李",
+  "targetUser": "私人飞行员与飞行学员、飞行俱乐部的签派与带飞教员、以及替客户做转场前配载检查的通航运控",
+  "kernel": {
+    "id": "aviation/weight-and-balance-envelope",
+    "entry": "src/weightbalance.js",
+    "test": "test/weightbalance.test.js",
+    "cases": 11,
+    "verified": "2026-12-25 本机 node --test 11 组全绿（含 40+ 断言）"
+  },
+  "dataAsset": [
+    "力矩 = 重量(lb) × 力臂(in)；总重与总力矩由分站求和，重心 = 总力矩 / 总重，全程美制，SI 只在输出层换算（kg / mm）",
+    "包线前后限按 [[重量, 力臂], ...] 折线线性插值，端点钳位；超出端点不外推，避免把曲线当直线用",
+    "四项硬判定：超最大起飞重量、低于最小重量、重心在前限之前、重心在后限之后；分别给余量数值（in 与 lb）",
+    "烧油轨迹：逐步扣油重、按油站力臂扣力矩，给出每一步的重量/重心/%MAC 与是否仍在包内——满油合法、空油落地的陷阱由此暴露",
+    "压舱反算：ΔW = W·(cg − 目标) / Δ力臂，直接给「往前/往后挪多少磅」或「卸多少磅」两类修法",
+    "%MAC = (cg − LEMAC) / MAC × 100；机型未公布 MAC 时返回 null 而不是猜",
+    "空重与空重力臂必须来自最新称重报告，界面固定提示「不是手册标称值」",
+    "机型数据分三层 provenance：demo（合成示例，不可飞）、reference（用户自建/示意）、poh-verified（逐条抄自公开 POH 并留来源）",
+    "任何机型数据都不作为批准数据随包分发：内置只有一套明确标注不可飞的 demo，其余由用户按自己的 POH 录入并存本机",
+    "告警链：超重、前限、后限、烧油出包、机型数据非 POH 校核，五类分开给，不合并成一句「不合法」"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes Search API, US · 2026-12-22 批次立项查重（见 项目\\下一批开发-2026-12-22\\批次-10款-无重复.md #6）",
+        "signal": "在位 W&B 工具多为随机型打包的付费表，机型库更新慢、无法录入自建机型；很少把「包线图 + 烧油轨迹」同屏给出",
+        "date": "2026-12-22"
+      }
+    ],
+    "competitorGap": "在位工具把数据当商品卖，用户拿不到自己那架飞机的准确空重与设备清单；本款反过来：不卖数据，只做算法与图，数据由飞行员按自己的 POH 录入。",
+    "priceBenchmark": [
+      { "app": "通用 W&B 计算器（多款）", "price": "$0–4.99", "note": "按机型打包，机型库与自建能力弱" },
+      { "app": "专业飞行计划套件内 W&B 模块", "price": "$29+ 订阅", "note": "整套订阅；本款取 6.99 买断切入单一高频动作" }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-25",
+    "exactHits": 0,
+    "nearHits": ["Weight & Balance", "W&B Calculator", "Load Sheet"],
+    "note": "M3 建档前用 ASC /iris 复核一次；文案不出现任何航校或机型厂商商标，机型名一律由用户自己输入"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "LoadSheetIntent",
+        "parameters": ["emptyWeight", "emptyArm", "pilot", "passenger", "baggage", "fuelGal"],
+        "utterance": "weight and balance with 1500 pound empty at 39 inches, 170 pound pilot, 60 pounds of bags and 56 gallons"
+      },
+      {
+        "name": "CgCheckIntent",
+        "parameters": ["weight", "arm"],
+        "utterance": "is 2400 pounds at 42 inches inside the envelope"
+      },
+      {
+        "name": "FuelBurnIntent",
+        "parameters": ["fuelGal"],
+        "utterance": "where does the center of gravity go after burning 56 gallons"
+      }
+    ],
+    "entities": ["AircraftEntity"],
+    "spotlight": true,
+    "foundationModels": "只把内核结果翻成一句可执行的话：重心现在落在哪、离前后限各差多少、烧完油会漂到哪、该挪还是该卸；禁止改数、禁止替代 POH、禁止给出「可以起飞」的结论",
+    "surfaces": [
+      "Widget：当前重心 %MAC 与是否在包内",
+      "控制中心控件：一键回到 Load sheet",
+      "分享面板：把重量、重心与余量发给教员或运控",
+      "Siri/Shortcuts：说空重、飞行员体重与油量直接开载重表"
+    ]
+  },
+  "hardware": {
+    "allowed": [
+      "相机 OCR：读称重报告或舱内标牌上的空重与力臂，减少手抄错误",
+      "GPS：仅在本机日志里记下这张载重表是在哪个机场做的，不上传",
+      "动作传感器/倾角：不参与配载计算"
+    ],
+    "excluded": ["UWB", "红外", "NFC 支付门禁", "经典蓝牙"]
+  },
+  "redLines": {
+    "sameness": "与 PilotCalc（E6B 航速/油耗/风）、SnowLoad（屋面雪载）不同域；本款只做载重平衡：力矩、包线、烧油轨迹与压舱反算，不含飞行计划、不含航路、不含起飞距离。",
+    "duplicatesCheckedAgainst": ["pilotcalc", "snowload", "sitemath", "necload"],
+    "disclaimer": "首屏固定声明：本应用不是 AFM/POH 的替代品，任何限值、力臂与空重都须对照该机 POH 复核后方可使用"
+  }
+}
