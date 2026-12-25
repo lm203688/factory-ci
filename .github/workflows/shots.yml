@@ -59,7 +59,7 @@ jobs:
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           echo "app=$APP bundle=$BUNDLE"
           cd ..
-          DEV=$(xcrun simctl list devices available | grep -o "${{ github.event.inputs.device }}" | head -1)
+          DEV=$(xcrun simctl list devices available | grep -F -o "${{ github.event.inputs.device }}" | head -1)
           echo "dev=$DEV"
           xcrun simctl boot "$DEV" || true
           xcrun simctl bootstatus "$DEV" -b || true
