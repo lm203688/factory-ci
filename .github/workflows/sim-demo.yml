@@ -104,11 +104,11 @@ jobs:
           sleep 2
           xcrun simctl launch "$UDID" "$BUNDLE"
           prev=2
-          for t in 6 12 18 24 30 36 42 48 54 60 66 72; do
+          for t in 6 12 18 24 30 36 42 48 54 60; do
             sleep $((t-prev)); prev=$t
             xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shot_${t}.png" || true
           done
-          sleep 3
+          sleep 2
           kill -INT $RECPID || true
           sleep 6
           ls -l "$RUNNER_TEMP"/demo-capture.mp4 || true
