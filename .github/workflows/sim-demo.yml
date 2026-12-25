@@ -92,6 +92,19 @@ jobs:
           echo "=== ready to record (data was wiped before warm-up #1, so this launch is warm) ==="
           sleep 5
 
+      - name: Bring the simulator display up (frame-rate fix)
+        run: |
+          set -x
+          UDID=$(cat "$RUNNER_TEMP/udid.txt")
+          # recordVideo only emits frames while the device display is being driven.
+          # Headless (simctl boot only) throttles it to 1.5-4 fps -> slideshow. Opening
+          # Simulator.app keeps the display link at full rate.
+          open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
+          sleep 25
+          osascript -e 'tell application "Simulator" to activate' || true
+          sleep 5
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/diag_simulator_gui.png" || true
+
       - name: Record demo flow
         run: |
           set -x
@@ -111,6 +124,12 @@ jobs:
           kill -INT $RECPID || true
           sleep 6
           ls -l "$RUNNER_TEMP"/demo-capture.mp4 || true
+          echo "=== measured frame rate (needs >= 20 fps to look like a real recording) ==="
+          if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -hide_banner -i "$RUNNER_TEMP/demo-capture.mp4" -f null - 2>&1 | tail -2 || true
+          else
+            echo "ffmpeg not available on runner; measure locally with demo_check.py"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
