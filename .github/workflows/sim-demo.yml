@@ -65,11 +65,28 @@ jobs:
           APP=$(find "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator" -name "*.app" | head -1)
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-          echo "=== warm-up launch ==="
+          echo "=== wipe app data BEFORE warm-up, so the recorded launch is a warm launch ==="
+          DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data || true)
+          echo "data=$DATA"
+          rm -rf "$DATA/Library/Application Support"/* || true
+          rm -rf "$DATA/Documents"/* || true
+          echo "=== warm-up #1 after data wipe (cold path, slow) ==="
           xcrun simctl launch "$UDID" "$BUNDLE"
-          sleep 30
+          sleep 40
           xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/diag_warm.png" || true
           xcrun simctl terminate "$UDID" "$BUNDLE" || true
+
+      - name: Warm-up #2 (second launch is the fast one)
+        run: |
+          set -x
+          UDID=$(cat "$RUNNER_TEMP/udid.txt")
+          BUNDLE=$(cat "$RUNNER_TEMP/bundle.txt")
+          xcrun simctl launch "$UDID" "$BUNDLE"
+          sleep 15
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/diag_warm2.png" || true
+          xcrun simctl terminate "$UDID" "$BUNDLE" || true
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shot_00_springboard.png" || true
+          echo "=== ready to record ==="
           DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data || true)
           echo "data=$DATA"
           rm -rf "$DATA/Library/Application Support"/* || true
@@ -87,7 +104,7 @@ jobs:
           sleep 2
           xcrun simctl launch "$UDID" "$BUNDLE"
           prev=2
-          for t in 8 16 24 32 40 48 56 64 72 80 88; do
+          for t in 6 12 18 24 30 36 42 48 54 60 66 72; do
             sleep $((t-prev)); prev=$t
             xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shot_${t}.png" || true
           done
