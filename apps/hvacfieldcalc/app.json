@@ -2,7 +2,7 @@
   "expo": {
     "name": "HVAC FieldCalc",
     "slug": "hvacfieldcalc",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
       "bundleIdentifier": "com.lixing.hvacfieldcalc",
       "supportsTablet": false,
       "deploymentTarget": "16.4",
-      "buildNumber": "11",
+      "buildNumber": "12",
       "config": {
         "usesNonExemptEncryption": false
       },
