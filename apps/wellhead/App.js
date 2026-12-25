@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Animated,
+  Easing,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -29,6 +31,39 @@ const num = (v, fallback) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
 };
+
+// Capture-build only. simctl recordVideo emits a frame only when the screen
+// content changes, so a mostly-static demo records at 2-3 fps (a slideshow).
+// A barely visible moving hairline keeps the display refreshing every frame,
+// which is what makes the review recording look like a real screen recording.
+// It is never rendered in the submitted build (demo flag is capture-only).
+function DemoPulse() {
+  const v = React.useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(v, {
+        toValue: 1,
+        duration: 2000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+  }, [v]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: 0,
+        bottom: 0,
+        width: 120,
+        height: 1,
+        backgroundColor: 'rgba(255,255,255,0.06)',
+        transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-120, 402] }) }],
+      }}
+    />
+  );
+}
 const fixed = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '--');
 
 function Field({ label, value, onChange, suffix, hint }) {
@@ -361,6 +396,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="light-content" />
+      {process.env.EXPO_PUBLIC_DEMO === '1' ? <DemoPulse /> : null}
       <View style={styles.header}>
         <Text style={styles.title}>WellHead</Text>
         <Text style={styles.subtitle}>Well pump head, operating point, pressure tank</Text>
