@@ -12,6 +12,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as W from './src/wellhead.js';
 import { publishResult, takePending } from './src/aios.js';
+import { startWellHeadDemo } from './src/demo.js';
 import { getTokens } from './src/shell/tokens.js';
 
 const T = getTokens('water');
@@ -259,6 +260,23 @@ export default function App() {
     if (p && p.pumpingLevel !== undefined && p.pumpingLevel !== '') setLevel(String(p.pumpingLevel));
     if (p && p.pressure !== undefined && p.pressure !== '') setPressure(String(p.pressure));
     if (p && p.pumpId !== undefined && p.pumpId !== '') setPumpId(String(p.pumpId));
+  }, []);
+
+  useEffect(() => {
+    if (process.env.EXPO_PUBLIC_DEMO !== '1') return;
+    startWellHeadDemo({
+      setTab,
+      setLevel,
+      setRise,
+      setPressure,
+      setPipeLen,
+      setPumpId,
+      setSetting,
+      setWellDepth,
+      setTankGal,
+      setCutIn,
+      setCutOut,
+    });
   }, []);
 
   useEffect(() => {
