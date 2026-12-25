@@ -1,7 +1,8 @@
 // 演示脚本：仅当 EXPO_PUBLIC_DEMO=1 时由 App.js 调用，用于 2.1 审核录屏。
 // 模拟器录不到手指输入，所以这里按真人节奏逐字符敲入并切换标签页，最后停在 Head 页。
 // 生产构建不会设置该环境变量，这段代码不会触发。
-// 节奏按「审核员看得清」定：单字符 450ms，每屏停留 3-9 秒，整段约 55 秒。
+// 节奏按「审核员看得清」定：单字符 450ms，每屏停留 3-9 秒，整段约 60 秒。
+// 数值经过内核试算：100 ft 动水位 + 40 psi + 200 ft 1in PVC + 20 gpm 系列 → 工况点 11.2 gpm / 206 ft TDH（有真实交点，不出现 0.0 gpm）。
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -20,23 +21,23 @@ export async function startWellHeadDemo(ctx) {
   // App 已经在默认值下把总扬程算出来了，先让这一屏停留几秒
   await sleep(5000);
 
-  // 1) 一口 300 ft 的井，动水位 148 ft
+  // 1) 一口 300 ft 的井，动水位 100 ft
   await type(setWellDepth, '300');
-  await type(setLevel, '148');
+  await type(setLevel, '100');
   await sleep(3500);
 
-  // 2) 压力开关 50 psi、管长 320 ft：总扬程里能看到压力水头与摩擦各占多少
-  await type(setPressure, '50');
-  await type(setPipeLen, '320');
+  // 2) 压力开关 40 psi、管长 200 ft：总扬程里能看到压力水头与摩擦各占多少
+  await type(setPressure, '40');
+  await type(setPipeLen, '200');
   await sleep(3000);
 
-  // 3) 泵下深 240 ft，换到 25 gpm 系列
+  // 3) 泵下深 240 ft，换到 20 gpm 系列
   await type(setSetting, '240');
   await sleep(1200);
-  setPumpId('p25');
+  setPumpId('p20');
   await sleep(4000);
 
-  // 4) 工况点：泵曲线与系统曲线的交点，以及摩擦占比
+  // 4) 工况点：泵曲线与系统曲线的交点、摩擦占比、水力功率
   setTab('flow');
   await sleep(9000);
 
@@ -46,12 +47,12 @@ export async function startWellHeadDemo(ctx) {
   await type(setTankGal, '20');
   await sleep(3000);
   await type(setCutIn, '30');
-  await type(setCutOut, '55');
+  await type(setCutOut, '50');
   await sleep(7000);
 
   // 6) 回 Head 页，改水位让总扬程重算
   setTab('head');
   await sleep(3000);
-  await type(setLevel, '95');
+  await type(setLevel, '90');
   await sleep(5000);
 }
