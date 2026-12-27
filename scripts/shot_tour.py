@@ -62,6 +62,21 @@ if not ids:
             if hit.group(1) not in ids:
                 ids.append(hit.group(1))
 
+# Optional per-app override: scripts/shot_tours/<slug>.json with {"tabs": [...], "seed": {...}}
+# wins over the heuristics above, for apps whose tab bar is not a TABS array
+# (e.g. a local `items` array inside a Tabs component, where the fallback would
+# otherwise collect unrelated `{ id: '...' }` objects and land on non-tab ids).
+tour_path = Path(__file__).resolve().parent / "shot_tours" / (Path(sys.argv[1]).name + ".json")
+if tour_path.is_file():
+    try:
+        tour = json.loads(tour_path.read_text(encoding="utf-8"))
+        if isinstance(tour.get("tabs"), list):
+            ids = [t for t in tour["tabs"] if isinstance(t, str)]
+        if isinstance(tour.get("seed"), dict):
+            seeds.update(tour["seed"])
+    except Exception as exc:
+        print("tour override parse failed:", exc)
+
 if initial in ids:
     ids.remove(initial)
 ids = [initial] + ids[:7]
