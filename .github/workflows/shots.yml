@@ -7,12 +7,16 @@ on:
         description: "app slug"
         required: true
       device:
-        description: "iPhone 16 Pro Max or iPad Pro 13"
+        description: "iPhone 16 Pro Max, or iPad (name is matched as a substring of the simulator name)"
         default: "iPhone 16 Pro Max"
+      runs_on:
+        description: "Runner label. macos-15 = GitHub-hosted standard; xcode-27 = the macOS 27 / Xcode 27 pool used by release.yml"
+        required: false
+        default: "xcode-27"
 
 jobs:
   capture:
-    runs-on: macos-15
+    runs-on: ${{ github.event.inputs.runs_on || 'xcode-27' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +64,17 @@ jobs:
           echo "app=$APP bundle=$BUNDLE"
           cd ..
           DEV=$(xcrun simctl list devices available | grep -F -o "${{ github.event.inputs.device }}" | head -1)
+          if [ -z "$DEV" ]; then
+            echo "asked for: ${{ github.event.inputs.device }}; trying known iPad names"
+            for cand in 'iPad Pro 13-inch (M4)' 'iPad Pro 12.9-inch (6th generation)' 'iPad Pro 11-inch (M4)' 'iPad Air 13-inch (M3)'; do
+              if [ -z "$DEV" ]; then DEV=$(xcrun simctl list devices available | grep -F -o "$cand" | head -1); fi
+            done
+          fi
+          if [ -z "$DEV" ]; then
+            echo "::error::no simulator matched the device input; available devices follow"
+            xcrun simctl list devices available | head -40
+            exit 1
+          fi
           echo "dev=$DEV"
           xcrun simctl boot "$DEV" || true
           xcrun simctl bootstatus "$DEV" -b || true
