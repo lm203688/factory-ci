@@ -1,0 +1,10 @@
+{
+  "name": "applemf",
+  "version": "1.0.0",
+  "description": "Foundation Models bridge: availability probe and guarded on-device respond",
+  "main": "index.ts",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

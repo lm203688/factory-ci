@@ -1,0 +1,25 @@
+{
+  "name": "KerfSheet",
+  "slug": "kerfsheet",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "kerfsheet",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.kerfsheet",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Used only to read the sheet size or part dimensions printed on a panel edge or label. Text is recognised on device and never uploaded."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs",
+    "./plugins/withReleaseSigning.cjs"
+  ]
+}

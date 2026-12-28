@@ -1,0 +1,32 @@
+{
+  "schema": {
+    "note": "Envelope data is never bundled as approved data. provenance: demo (synthetic, not flyable) | user (entered by the pilot from their own POH) | poh-verified (transcribed from a public POH with a source URL recorded in provenanceNote). Anything else is refused by the app.",
+    "fields": {
+      "id": "stable key",
+      "label": "model designation",
+      "maxGrossLb": "max takeoff weight, lb",
+      "minGrossLb": "optional empty-class floor, lb",
+      "fwd": "forward limit as [[weightLb, armIn], ...], linear between points",
+      "aft": "aft limit as [[weightLb, armIn], ...]",
+      "macIn": "mean aerodynamic chord, in (may be null)",
+      "lemacIn": "leading edge of MAC, in (may be null)",
+      "arms": "station arms: pilot, pax, rear, bag, fuel",
+      "provenance": "demo | user | poh-verified",
+      "provenanceNote": "where the numbers came from"
+    }
+  },
+  "types": [
+    {
+      "id": "demo",
+      "label": "Demo 4-seat single",
+      "maxGrossLb": 2550,
+      "fwd": [[1950, 35.0], [2550, 41.0]],
+      "aft": [[2550, 47.3]],
+      "macIn": 60.0,
+      "lemacIn": 35.0,
+      "arms": { "pilot": 37, "pax": 37, "rear": 73, "bag": 95, "fuel": 48 },
+      "provenance": "demo",
+      "provenanceNote": "Synthetic numbers for demonstration and screenshots. Not any aircraft's approved envelope; do not fly with these."
+    }
+  ]
+}
