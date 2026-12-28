@@ -51,7 +51,7 @@ jobs:
       - name: Build, boot, capture
         working-directory: apps/${{ github.event.inputs.slug }}
         run: |
-          set -o pipefail
+          set -e
           cd ios
           WS=$(find . -maxdepth 1 -name "*.xcworkspace" | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
@@ -63,16 +63,17 @@ jobs:
           BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           echo "app=$APP bundle=$BUNDLE"
           cd ..
-          DEV=$(xcrun simctl list devices available | grep -F -o "${{ github.event.inputs.device }}" | head -1)
+          DEVLIST=$(xcrun simctl list devices available || true)
+          DEV=$(printf '%s\n' "$DEVLIST" | grep -F -o "${{ github.event.inputs.device }}" | head -1 || true)
           if [ -z "$DEV" ]; then
             echo "asked for: ${{ github.event.inputs.device }}; trying known iPad names"
             for cand in 'iPad Pro 13-inch (M4)' 'iPad Pro 12.9-inch (6th generation)' 'iPad Pro 11-inch (M4)' 'iPad Air 13-inch (M3)'; do
-              if [ -z "$DEV" ]; then DEV=$(xcrun simctl list devices available | grep -F -o "$cand" | head -1); fi
+              if [ -z "$DEV" ]; then DEV=$(printf '%s\n' "$DEVLIST" | grep -F -o "$cand" | head -1 || true); fi
             done
           fi
           if [ -z "$DEV" ]; then
             echo "::error::no simulator matched the device input; available devices follow"
-            xcrun simctl list devices available | head -40
+            printf '%s\n' "$DEVLIST" | head -40
             exit 1
           fi
           echo "dev=$DEV"
