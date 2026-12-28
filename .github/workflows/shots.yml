@@ -67,7 +67,7 @@ jobs:
           DEV=$(printf '%s\n' "$DEVLIST" | grep -F -o "${{ github.event.inputs.device }}" | head -1 || true)
           if [ -z "$DEV" ]; then
             echo "asked for: ${{ github.event.inputs.device }}; trying known iPad names"
-            for cand in 'iPad Pro 13-inch (M4)' 'iPad Pro 12.9-inch (6th generation)' 'iPad Pro 11-inch (M4)' 'iPad Air 13-inch (M3)'; do
+            for cand in 'iPad Pro 13-inch (M5)' 'iPad Pro 13-inch (M4)' 'iPad Pro 11-inch (M5)' 'iPad Air 13-inch (M4)' 'iPad Pro 12.9-inch (6th generation)'; do
               if [ -z "$DEV" ]; then DEV=$(printf '%s\n' "$DEVLIST" | grep -F -o "$cand" | head -1 || true); fi
             done
           fi
