@@ -1,0 +1,13 @@
+{
+  "tabs": ["pack", "list", "yield"],
+  "seed": {
+    "setParts": [
+      { "id": "s1", "w": "24", "h": "34.5", "qty": "2", "grain": "length" },
+      { "id": "s2", "w": "12", "h": "30", "qty": "2", "grain": "length" },
+      { "id": "s3", "w": "22.5", "h": "23.25", "qty": "3", "grain": "none" },
+      { "id": "s4", "w": "10", "h": "5.5", "qty": "6", "grain": "length" },
+      { "id": "s5", "w": "4.5", "h": "30", "qty": "1", "grain": "length" },
+      { "id": "s6", "w": "2", "h": "30", "qty": "2", "grain": "length" }
+    ]
+  }
+}
