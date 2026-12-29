@@ -1,0 +1,154 @@
+{
+  "slug": "pourcure",
+  "displayName": "PourCure",
+  "subtitle": "Cure and strip times, from ACI",
+  "bundleId": "com.lixing.pourcure",
+  "sku": "PC-IOS-001",
+  "category": "Utilities",
+  "designSystem": "dense",
+  "price": {
+    "usd": 6.99
+  },
+  "jobToBeDone": "浇筑当天回答三个问题：入模温度够不够、要养护多久、这块板什么时候能拆模——时间按「50 °F 以上累计小时」算，不是拍脑袋的自然日",
+  "targetUser": "自建施工的业主与工头、小型混凝土班组、监理与现场工程师、DIY 浇筑车道/地坪/基础的人",
+  "kernel": {
+    "id": "pourcure/pourcure",
+    "entry": "packages/kernel/pourcure/src/pourcure.js",
+    "test": "packages/kernel/pourcure/test/pourcure.test.js",
+    "cases": 22
+  },
+  "dataAsset": [
+    "ACI 306R-16 Table 3.1 第 1–5 行（入模并保持温度 55/50/45/40 °F 按截面四档；按拌和气温 31/30/0 °F 三档给出最低出机温度 60–70 °F；保护结束后 24 h 内允许降温 50/40/30/20 °F）",
+    "ACI 306R-16 Table 8.8（达到标准养护 28 天强度的 50/65/85/95% 所需养护天数，水泥 I/II/III × 50 °F 与 70 °F 两档，整表内置）",
+    "ACI 347R-14 Table 5.7.2.3（合同未规定时拆模指导值：墙/柱/梁侧 12 h；拱心 14 d（活载>恒载 7 d）；搁栅梁拱腹 <10 ft / 10–20 ft / >20 ft 分别 7/14/21 d（活载>恒载 4/7/14 d）；单向板 4/7/10 d（活载>恒载 3/4/7 d））",
+    "累计温度小时引擎：把温度序列按「高于 50 °F 的等效小时」积分（段内线性插值过线点），拆模时刻据此插值到分钟——这是与原表定义一致、竞品都没有的计算口径",
+    "每条结论强制带出处（表号 + 版次）与「替代合同的默认值，合同有规定时以合同为准」脚注"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes US 搜索 concrete calculator（entity=software）",
+        "signal": "前 8 名全是体积/袋数计算器且多数免费高分（Concrete Calculator Plus 4.83、Concrete Calc Pro 4.87、Construction Master Pro 4.84），体积这块已饱和",
+        "date": "2026-12-28"
+      },
+      {
+        "source": "iTunes US 搜索 concrete cure / ACI 306",
+        "signal": "全库只有 2 条养护类：Cold Weather Concrete Cure（$4.99，评分 0）、ACI Tech Tool（免费，评分 0）",
+        "date": "2026-12-28"
+      },
+      {
+        "source": "iTunes US 搜索 concrete form removal",
+        "signal": "前 8 名无任何拆模工具，命中的全是体积计算器与展会 App",
+        "date": "2026-12-28"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "两款在位竞品评分均为 0，且都不展示条文出处、都不做拆模维度",
+        "source": "iTunes US 列表页评分与截图人工核对（2026-12-28）"
+      },
+      {
+        "quote": "现场最常见的争论是「明天能不能拆模」，而日历天在冷天会给出危险答案：气温低于 50 °F 的时段按 347R 不计入拆模时间",
+        "source": "ACI 347R-14 §5.7.2.3 原文：times represent a cumulative number of days or hours during which the air temperature is above 50 °F"
+      }
+    ],
+    "competitorGap": "在位者要么只做体积，要么把养护写成静态条文列表。没有人把「温度序列 → 50 °F 累计小时 → 可拆模时刻」串成一次动作，也没有人把每条结论挂回表号。我们把这套判定做成离线确定性内核，输入是构件、跨度、水泥类型与温度记录，输出是一个可执行的时间点。",
+    "priceBenchmark": [
+      {
+        "app": "Cold Weather Concrete Cure",
+        "price": "$4.99 买断",
+        "note": "证明该细分有人愿意付费，但它只有冷天养护、评分 0；我们加拆模与温度累计，定 $6.99"
+      },
+      {
+        "app": "ACI Tech Tool",
+        "price": "免费",
+        "note": "免费但评分 0 且是条文浏览型，不产出本项目要的「什么时候能拆」"
+      },
+      {
+        "app": "Concrete Calc Pro",
+        "price": "$9.99 买断",
+        "note": "体积类高价锚点，说明工程类工具付费带宽足够，我们不做体积但仍处同一价格带下部"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2026-12-28",
+    "exactHits": 0,
+    "nearHits": [
+      "Concrete Cure Evidence Lab (com.talordigitals.concretecure)",
+      "Cold Weather Concrete Cure",
+      "ACI Tech Tool"
+    ],
+    "note": "PourCure 在 iTunes US 检索无同名（命中全是涂色、日历等无关类）；CureCast 已被医疗 App com.curecast 占用、ConcreteCure 与 com.talordigitals.concretecure 近名，均弃用。bundleId 预留 com.lixing.pourcure。"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "CheckFormRemoval",
+        "parameters": ["pourName", "element", "spanFt"],
+        "utterance": "这个梁什么时候能拆模"
+      },
+      {
+        "name": "LogPour",
+        "parameters": ["pourName", "element", "spanFt", "cementType", "airTempF"],
+        "utterance": "记录今天浇的车库地坪"
+      },
+      {
+        "name": "LogTemperature",
+        "parameters": ["pourName", "tempF", "at"],
+        "utterance": "现在 6 度"
+      },
+      {
+        "name": "OpenPourList",
+        "parameters": [],
+        "utterance": "看看在养的几个浇筑"
+      }
+    ],
+    "entities": ["PourEntity", "PourReadingEntity", "CureVerdictEntity"],
+    "spotlight": true,
+    "foundationModels": "端侧模型只做三件事：从语音/自由文本抽出结构化字段（温度、掺合料、加速剂、构件与跨度）；把内核已经算出的判定翻成一句人话并标注「AI estimated」；把温度曲线读成一句风险提示（例如「夜里掉到 2 °C，累计小时停了两晚」）。禁止模型自行发明表值、给出配合比、判断结构安全或替代工程师签字。",
+    "surfaces": [
+      "Widget：今天有几批达到可拆模",
+      "锁屏实时活动：养护倒计时与已累计的 50 °F 小时",
+      "控制中心控件：一键记录当前温度",
+      "Shortcuts：四个意图全部可被系统调用",
+      "Spotlight：按构件名/工地名/日期搜到对应浇筑与判定"
+    ]
+  },
+  "redLines": {
+    "sameness": "与矩阵内任何一款的动作链都不同：SiteMath/NECLoad 是电气负荷、ConduitMath/BendSheet 是弯管、KerfSheet/WeightBalance 是板材与配载、ArcInput/WellHead/SlingLoad/SnowLoad 是结构输入与荷载。本款输入是「浇筑 + 温度序列 + 构件跨度」，输出是「拆模就绪时刻与养护天数」，数据来源是 ACI 306R/347R 两张表。",
+    "duplicatesCheckedAgainst": [
+      "kerfsheet",
+      "weightbalance",
+      "wellhead",
+      "slingload","arcinput",
+      "conduitmath",
+      "sitemath"
+    ],
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "excludedTerritories": ["CHN"],
+    "note": "一次性买断 $6.99；无账号、无后端、无订阅、无广告 SDK；除中国大陆外全部地区；界面固定写「规划工具，不是结构设计，拆模以合同与现场试件为准」。"
+  },
+  "hardware": [
+    {
+      "name": "camera",
+      "framework": "VisionKit / Vision OCR（端侧）",
+      "purpose": "拍罐车票据或温度计读数，把数字读进来，减少现场手输",
+      "fallback": "相机权限被拒或无相机时退回手动输入，内核结果完全一致"
+    },
+    {
+      "name": "speech",
+      "framework": "SpeechAnalyzer (iOS 26) / SFSpeechRecognizer on-device",
+      "purpose": "戴手套用一句话记温度或新建浇筑",
+      "fallback": "环境太吵或权限被拒时退回键盘输入"
+    },
+    {
+      "name": "location",
+      "framework": "CoreLocation + WeatherKit",
+      "purpose": "取当前工地当天预报，用于预填气温与提醒夜间降温风险；只取预报，不上传位置",
+      "fallback": "拒绝定位时手动输入气温，判定不受影响"
+    }
+  ]
+}
