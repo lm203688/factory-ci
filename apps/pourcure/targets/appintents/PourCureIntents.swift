@@ -43,7 +43,7 @@ struct PourElementEntity: AppEntity {
   let id: String
 
   var displayRepresentation: DisplayRepresentation {
-    DisplayRepresentation(title: "\(label(for: id))")
+    DisplayRepresentation(title: "\(PourElementEntity.label(for: id))")
   }
 
   static func label(for id: String) -> String {
