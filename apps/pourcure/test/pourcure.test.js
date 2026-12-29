@@ -83,8 +83,8 @@ test('Table 8.8：65 / 85 / 95% 三档逐格核对', () => {
 
 test('表上没有的档位一律拒绝，不插值编数', () => {
   assert.throws(() => curingDays({ strengthPct: 60, cementType: 'I', cureTempF: 70 }), /50 \/ 65 \/ 85 \/ 95/);
-  assert.throws(() => curingDays({ strengthPct: 50, cementType: 'IV', cureTempF: 70 }), /I \/ II \/ III/);
-  assert.throws(() => curingDays({ strengthPct: 50, cementType: 'I', cureTempF: 55 }), /50 或 70/);
+  assert.throws(() => curingDays({ strengthPct: 50, cementType: 'IV', cureTempF: 70 }), /I, II or III/);
+  assert.throws(() => curingDays({ strengthPct: 50, cementType: 'I', cureTempF: 55 }), /50 or 70/);
 });
 
 // ---------- Table 5.7.2.3：拆模目标小时 ----------
@@ -118,8 +118,8 @@ test('单向板：4 / 7 / 10 天；活载大于恒载时 3 / 4 / 7 天', () => {
 });
 
 test('未纳入的对象明确报错，不静默降级', () => {
-  assert.throws(() => stripTargetHours({ element: 'panJoist' }), /未知拆模对象/);
-  assert.throws(() => stripTargetHours({ element: 'twoWaySlab' }), /未知拆模对象/);
+  assert.throws(() => stripTargetHours({ element: 'panJoist' }), /Unknown element/);
+  assert.throws(() => stripTargetHours({ element: 'twoWaySlab' }), /Unknown element/);
   assert.equal(ELEMENTS.joistSoffit.kind, 'span');
 });
 
@@ -145,9 +145,9 @@ test('warmHours：全冷为 0，全暖按时长累加，穿越段按比例', () 
 });
 
 test('warmHours 拒绝空序列与坏采样间隔', () => {
-  assert.throws(() => warmHours([]), /温度序列不能为空/);
-  assert.throws(() => warmHours([50, 60], { dtHours: 0 }), /采样间隔必须为正/);
-  assert.throws(() => warmHours([50, 'x']), /非数值/);
+  assert.throws(() => warmHours([]), /Temperature series is empty/);
+  assert.throws(() => warmHours([50, 60], { dtHours: 0 }), /Sample interval must be positive/);
+  assert.throws(() => warmHours([50, 'x']), /non-numeric/);
 });
 
 // ---------- 拆模就绪时刻 ----------
@@ -209,7 +209,7 @@ test('humanHours：48 h 以下给小时，超过给天+小时', () => {
   assert.equal(humanHours(48), '2 d');
   assert.equal(humanHours(336), '14 d');
   assert.equal(humanHours(50), '2 d 2 h');
-  assert.throws(() => humanHours(-1), /非负/);
+  assert.throws(() => humanHours(-1), /must not be negative/);
 });
 
 test('°F/°C 互转与分档函数', () => {
@@ -219,8 +219,8 @@ test('°F/°C 互转与分档函数', () => {
   assert.equal(bandOf(11).key, 'lt12');
   assert.equal(bandOf(12).key, '12to36');
   assert.equal(spanBandOf(21), 2);
-  assert.throws(() => bandOf(0), /必须为正/);
-  assert.throws(() => spanBandOf(0), /必须为正/);
+  assert.throws(() => bandOf(0), /must be positive/);
+  assert.throws(() => spanBandOf(0), /must be positive/);
 });
 
 test('数据表结构自洽：Table 8.8 四行 × 两温度档 × 三水泥', () => {

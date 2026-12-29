@@ -30,7 +30,7 @@ export const SECTION_BANDS = [
 ];
 
 export function bandOf(minDimIn) {
-  if (!(minDimIn > 0)) throw new Error('构件最小尺寸必须为正（in）');
+  if (!(minDimIn > 0)) throw new Error('Section dimension must be positive (in)');
   for (const band of SECTION_BANDS) {
     if (minDimIn < band.maxIn) return band;
   }
@@ -53,7 +53,7 @@ const LINE_INDEX = { lt12: 0, '12to36': 1, '36to72': 2, gt72: 3 };
  * 气温分档边界按原表：above 30 F / 0 to 30 F / below 0 F。
  */
 export function placementTemp({ airTempF, minDimIn }) {
-  if (typeof airTempF !== 'number' || Number.isNaN(airTempF)) throw new Error('气温必须为数值（°F）');
+  if (typeof airTempF !== 'number' || Number.isNaN(airTempF)) throw new Error('Air temperature must be a number (F)');
   const band = bandOf(minDimIn);
   const i = LINE_INDEX[band.key];
   const asPlacedF = TABLE_3_1.line1.values[i];
@@ -97,10 +97,10 @@ const CEMENT_INDEX = { I: 0, II: 1, III: 2 };
  */
 export function curingDays({ strengthPct, cementType, cureTempF }) {
   const row = CURE_TABLE[strengthPct];
-  if (!row) throw new Error('目标强度只能是 50 / 65 / 85 / 95（%）');
+  if (!row) throw new Error('Strength must be 50 / 65 / 85 / 95 percent');
   const ci = CEMENT_INDEX[cementType];
-  if (ci === undefined) throw new Error('水泥类型只能是 I / II / III');
-  if (cureTempF !== 50 && cureTempF !== 70) throw new Error('养护温度档位只能是 50 或 70 °F');
+  if (ci === undefined) throw new Error('Cement type must be I, II or III');
+  if (cureTempF !== 50 && cureTempF !== 70) throw new Error('Cure temperature must be 50 or 70 F');
   return {
     days: row[cureTempF][ci],
     strengthPct,
@@ -135,7 +135,7 @@ const SPAN_HOURS = {
 };
 
 export function spanBandOf(spanFt) {
-  if (!(spanFt > 0)) throw new Error('净跨必须为正（ft）');
+  if (!(spanFt > 0)) throw new Error('Span must be positive (ft)');
   if (spanFt < 10) return 0;
   if (spanFt <= 20) return 1;
   return 2;
@@ -148,7 +148,7 @@ export const SPAN_BAND_LABELS = ['Under 10 ft (3 m)', '10 to 20 ft (3-6 m)', 'Ov
  * liveOverDead=true 表示施工活载大于结构恒载（原表给出更短的时间，因为拆模时没有活载）。
  */
 export function stripTargetHours({ element, spanFt = 0, liveOverDead = false }) {
-  if (!ELEMENTS[element]) throw new Error('未知拆模对象：' + element);
+  if (!ELEMENTS[element]) throw new Error('Unknown element: ' + element);
   const key = liveOverDead ? 'gt' : 'leq';
   if (FIXED_HOURS[element]) {
     return {
@@ -187,9 +187,9 @@ export function fractionAbove(a, b, thresholdF = FREEZE_BASE_F) {
  * tempsF 为等间隔采样序列（第一个采样算 t=0），dtHours 为采样间隔。
  */
 export function warmHours(tempsF, { dtHours = 1, thresholdF = FREEZE_BASE_F } = {}) {
-  if (!Array.isArray(tempsF) || tempsF.length === 0) throw new Error('温度序列不能为空');
-  if (!(dtHours > 0)) throw new Error('采样间隔必须为正（h）');
-  for (const t of tempsF) if (typeof t !== 'number' || Number.isNaN(t)) throw new Error('温度序列含非数值');
+  if (!Array.isArray(tempsF) || tempsF.length === 0) throw new Error('Temperature series is empty');
+  if (!(dtHours > 0)) throw new Error('Sample interval must be positive (h)');
+  for (const t of tempsF) if (typeof t !== 'number' || Number.isNaN(t)) throw new Error('Temperature series contains a non-numeric value');
   let acc = 0;
   for (let i = 0; i < tempsF.length - 1; i++) {
     acc += fractionAbove(tempsF[i], tempsF[i + 1], thresholdF) * dtHours;
@@ -212,8 +212,8 @@ export function stripReady({
 }) {
   const target = stripTargetHours({ element, spanFt, liveOverDead });
   const startMs = new Date(startISO).getTime();
-  if (Number.isNaN(startMs)) throw new Error('起始时间无法解析：' + startISO);
-  if (!Array.isArray(tempsF) || tempsF.length === 0) throw new Error('温度序列不能为空');
+  if (Number.isNaN(startMs)) throw new Error('Cannot parse start time: ' + startISO);
+  if (!Array.isArray(tempsF) || tempsF.length === 0) throw new Error('Temperature series is empty');
   let acc = 0;
   for (let i = 0; i < tempsF.length - 1; i++) {
     const f = fractionAbove(tempsF[i], tempsF[i + 1], thresholdF);
@@ -247,7 +247,7 @@ export function stripReady({
 
 /** 小时转人话：不足 48 h 用小时，超过用「X 天 Y 小时」 */
 export function humanHours(hours) {
-  if (!(hours >= 0)) throw new Error('小时必须非负');
+  if (!(hours >= 0)) throw new Error('Hours must not be negative');
   if (hours < 48) {
     const h = Math.round(hours * 10) / 10;
     return h + ' h';
@@ -267,8 +267,8 @@ export function toF(c) {
 
 /** 表 8.8 / 表 5.7.2.3 都按 °F 写死；界面切到 °C 时只换算显示，不换算判定 */
 export const SOURCE_NOTES = [
-  'ACI 306R-16 Table 3.1 / Table 8.8：官方摘录 PDF',
-  'ACI 347R-14 Table 5.7.2.3：拆模指导值，仅在合同未规定时使用',
-  '拆模时间按「周围气温高于 50 °F 的累计小时」计，不是自然日（347R-14 §5.7.2.3）',
-  '本合同未覆盖项：306R Table 5.1、305R 热天条文、pan joist / two-way slab 两行',
+  'ACI 306R-16 Tables 3.1 and 8.8: values read straight from the published tables',
+  'ACI 347R-14 Table 5.7.2.3: form removal guidance, used only when the contract is silent',
+  'Strip time counts hours above 50 F, not calendar days (347R-14 5.7.2.3)',
+  'Not covered here: 306R Table 5.1, 305R hot-weather text, pan joist and two-way slab rows',
 ];
