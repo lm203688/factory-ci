@@ -3,8 +3,9 @@
  *
  * 做的事：
  *  1. 把 targets/widget/*.swift 复制进 ios/<TargetName>/，写扩展 Info.plist 与 entitlements
- *  2. 在 pbxproj 新建 app_extension target，编译 swift 并通过 Copy Files(PlugIns) 嵌进主 App
- *  3. 主 App 与扩展都写 com.apple.security.application-groups（group.<bundleId>）
+ *  2. 把 modules/aios-shared/ios/*ActivityAttributes.swift 一并拷进扩展目录（Live Activity 用）
+ *  3. 在 pbxproj 新建 app_extension target，编译 swift 并通过 Copy Files(PlugIns) 嵌进主 App
+ *  4. 主 App 与扩展都写 com.apple.security.application-groups（group.<bundleId>）
  *
  * 用法（app.json）：
  *   ["./plugins/withWidget", { "targetName": "AiosWidget", "displayName": "Latest result" }]
@@ -71,6 +72,22 @@ const widgetInfoPlist = (displayName) => `<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 `;
 
+// 生成的 plist 必须自检标签配对：一个 </key> 写错就会让 Xcode 的 ProcessInfoPlistFile
+// 以 SWBUtil.PropertyListConversionError error 2 失败（错误信息里根本不会指向这一行）。
+function assertPlistXml(name, xml) {
+  xml.split('\n').forEach((line, i) => {
+    const m = /<(\w+)>(.*)<\/(\w+)>/.exec(line.trim());
+    if (m && m[1] !== m[3]) {
+      throw new Error(`[withWidget] ${name} line ${i + 1}: <${m[1]}> closed by </${m[3]}> -> ${line.trim()}`);
+    }
+  });
+}
+
+function writePlist(file, xml) {
+  assertPlistXml(path.basename(file), xml);
+  fs.writeFileSync(file, xml);
+}
+
 function copySources(config, ids, displayName) {
   return withDangerousMod(config, [
     'ios',
@@ -81,13 +98,23 @@ function copySources(config, ids, displayName) {
       const dstDir = path.join(root, 'ios', ids.targetName);
       fs.mkdirSync(dstDir, { recursive: true });
       const swift = fs.readdirSync(srcDir).filter((f) => f.endsWith('.swift'));
-      if (swift.length !== 1) {
-        throw new Error(`[withWidget] targets/widget 必须恰好 1 个 .swift，实际：${swift.join(', ')}`);
+      if (!swift.length) {
+        throw new Error('[withWidget] targets/widget 里没有任何 .swift');
       }
-      fs.copyFileSync(path.join(srcDir, swift[0]), path.join(dstDir, swift[0]));
+      for (const f of swift) fs.copyFileSync(path.join(srcDir, f), path.join(dstDir, f));
+
+      // Live Activity 的 ActivityAttributes 必须同时编进主 App（aios-shared pod）和扩展。
+      // 权威副本放在 modules/aios-shared/ios/ 下，这里拷进扩展目录，避免两份手写漂移。
+      const sharedIosDir = path.join(root, 'modules', 'aios-shared', 'ios');
+      if (fs.existsSync(sharedIosDir)) {
+        for (const f of fs.readdirSync(sharedIosDir).filter((x) => x.endsWith('ActivityAttributes.swift'))) {
+          fs.copyFileSync(path.join(sharedIosDir, f), path.join(dstDir, f));
+        }
+      }
+
       const entitlements = entitlementsXml(ids.appGroup);
-      fs.writeFileSync(path.join(dstDir, `${ids.targetName}-Info.plist`), widgetInfoPlist(displayName));
-      fs.writeFileSync(path.join(dstDir, `${ids.targetName}.entitlements`), entitlements);
+      writePlist(path.join(dstDir, `${ids.targetName}-Info.plist`), widgetInfoPlist(displayName));
+      writePlist(path.join(dstDir, `${ids.targetName}.entitlements`), entitlements);
 
       const appName = cfg.modRequest.projectName || config.name || 'App';
       const appDir = path.join(root, 'ios', appName);
@@ -170,6 +197,10 @@ module.exports = function withWidget(config, props = {}) {
         });
       }
     });
+
+    console.log(
+      `[withWidget] ${targetName} target added, bundle=${ids.widgetBundle}, group=${ids.appGroup}, swifts=${swiftFiles.length}`
+    );
 
     return cfg;
   });
