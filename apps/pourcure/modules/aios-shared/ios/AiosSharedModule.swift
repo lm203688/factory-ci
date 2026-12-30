@@ -20,10 +20,16 @@ public class AiosSharedModule: Module {
   public func definition() -> ModuleDefinition {
     Name("AiosShared")
 
+    /// 闸门：模拟器 / 未带 App Group entitlement 的构建里 UserDefaults(suiteName:) 返回 nil，
+    /// 此时绝不能碰 WidgetCenter（无容器时 reloadAllTimelines 会抛 ObjC 异常直接 abort）。
+    private func groupDefaults() -> UserDefaults? {
+      return UserDefaults(suiteName: self.appGroup)
+    }
+
     Function("setResult") { (json: String) in
-      let d = UserDefaults(suiteName: self.appGroup)
-      d?.set(json, forKey: "aios.result")
-      d?.synchronize()
+      guard let d = self.groupDefaults() else { return false }
+      d.set(json, forKey: "aios.result")
+      d.synchronize()
       if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
       return true
     }
@@ -44,9 +50,9 @@ public class AiosSharedModule: Module {
     }
 
     Function("clearResult") {
-      let d = UserDefaults(suiteName: self.appGroup)
-      d?.removeObject(forKey: "aios.result")
-      d?.synchronize()
+      guard let d = self.groupDefaults() else { return false }
+      d.removeObject(forKey: "aios.result")
+      d.synchronize()
       if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
       return true
     }
@@ -55,17 +61,17 @@ public class AiosSharedModule: Module {
     /// 主 target 的 AIOSSpotlight 读它后真正调 indexAppEntities 落索引。
     /// 这里只落盘 + 发通知，不做索引（实体类型在主 target，pod 里拿不到）。
     Function("setSpotlight") { (json: String) in
-      let d = UserDefaults(suiteName: self.appGroup)
-      d?.set(json, forKey: "aios.spotlight")
-      d?.synchronize()
+      guard let d = self.groupDefaults() else { return false }
+      d.set(json, forKey: "aios.spotlight")
+      d.synchronize()
       NotificationCenter.default.post(name: Notification.Name("aios.spotlight.sync"), object: nil)
       return true
     }
 
     Function("clearSpotlight") {
-      let d = UserDefaults(suiteName: self.appGroup)
-      d?.removeObject(forKey: "aios.spotlight")
-      d?.synchronize()
+      guard let d = self.groupDefaults() else { return false }
+      d.removeObject(forKey: "aios.spotlight")
+      d.synchronize()
       NotificationCenter.default.post(name: Notification.Name("aios.spotlight.sync"), object: nil)
       return true
     }
