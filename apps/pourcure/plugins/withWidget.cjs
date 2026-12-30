@@ -84,6 +84,14 @@ function copySources(config) {
       for (const f of fs.readdirSync(srcDir)) {
         if (f.endsWith('.swift')) fs.copyFileSync(path.join(srcDir, f), path.join(dstDir, f));
       }
+      // Live Activity 的 ActivityAttributes 必须同时编进主 App（走 aios-shared pod）和扩展。
+      // 权威副本放在 modules/aios-shared/ios/ 下，这里拷进扩展目录，避免两份手写漂移。
+      const sharedAttrs = path.join(root, 'modules', 'aios-shared', 'ios', 'PourCureActivityAttributes.swift');
+      if (fs.existsSync(sharedAttrs)) {
+        fs.copyFileSync(sharedAttrs, path.join(dstDir, 'PourCureActivityAttributes.swift'));
+      } else {
+        console.warn('[withWidget] PourCureActivityAttributes.swift missing -> Live Activity 不参与编译');
+      }
       assertPlistXml(`${TARGET_NAME}-Info.plist`, WIDGET_INFO_PLIST);
       fs.writeFileSync(path.join(dstDir, `${TARGET_NAME}-Info.plist`), WIDGET_INFO_PLIST);
       if (!noGroup) {
