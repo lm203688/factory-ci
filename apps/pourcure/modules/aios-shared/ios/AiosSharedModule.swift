@@ -17,14 +17,14 @@ public class AiosSharedModule: Module {
     return "group." + id
   }
 
+  /// 闸门：模拟器 / 未带 App Group entitlement 的构建里 UserDefaults(suiteName:) 返回 nil，
+  /// 此时绝不能碰 WidgetCenter（无容器时 reloadAllTimelines 会抛 ObjC 异常直接 abort）。
+  private func groupDefaults() -> UserDefaults? {
+    return UserDefaults(suiteName: self.appGroup)
+  }
+
   public func definition() -> ModuleDefinition {
     Name("AiosShared")
-
-    /// 闸门：模拟器 / 未带 App Group entitlement 的构建里 UserDefaults(suiteName:) 返回 nil，
-    /// 此时绝不能碰 WidgetCenter（无容器时 reloadAllTimelines 会抛 ObjC 异常直接 abort）。
-    private func groupDefaults() -> UserDefaults? {
-      return UserDefaults(suiteName: self.appGroup)
-    }
 
     Function("setResult") { (json: String) in
       guard let d = self.groupDefaults() else { return false }
