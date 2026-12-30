@@ -17,13 +17,15 @@ node tools/gen-aios.mjs --slug <slug> --check    # 只预览实体/意图数量
 | 路径 | 作用 |
 |---|---|
 | `targets/appintents/<App>Intents.swift` | 每个 entity 一个 `AppEntity` + `EntityQuery`；每条 intent 一个 `AppIntent`（参数写进 App Group 再打开 App）；外加 `LastResultIntent` 读上一次结果；`AppShortcutsProvider` 两条短语 |
-| `targets/widget/AiosWidget.swift` | 通用小组件，只读 `aios.result` JSON `{title,value,caption}`，small/medium |
-| `modules/aios-shared/` | App Group 桥：`setResult` / `setPending` / `takePending` / `clearResult`，写完刷新 WidgetCenter |
+| `targets/widget/AiosWidget.swift` | 通用小组件，只读 `aios.result` JSON `{title,value,caption}`，small/medium；Bundle 里顺带注册实时活动（`#if canImport(ActivityKit)` 兜底） |
+| `targets/widget/AiosLiveActivity.swift` | 通用实时活动：锁屏卡片 + 灵动岛展开/收起/极简，只展示 `AiosLiveAttributes`，不算数 |
+| `modules/aios-shared/` | App Group 桥：`setResult` / `setPending` / `takePending` / `clearResult` / `setSpotlight` / `syncLiveActivity` / `endLiveActivity`，所有方法统一过 `aiosDevicePublishEnabled` 闸门（模拟器整体短路） |
+| `modules/aios-shared/ios/AiosActivityAttributes.swift` | Live Activity 数据契约 `AiosLiveAttributes{contextLabel; headline; progress; footnote; ready}`；权威副本由 `withWidget.cjs` 拷进扩展目录，主 App 与扩展共用一份源码 |
 | `modules/applemf/` | Foundation Models 桥（已有则跳过），不可用时返回 null 不抛 |
 | `plugins/withAppIntents.cjs` | 把 targets/appintents 注入主 target（幂等） |
-| `plugins/withWidget.cjs` | 新建扩展 target `AiosWidget`、写 Info.plist 与 entitlements、Copy Files 嵌进主 App |
-| `src/aios.js` | JS 侧 re-export，App 里 `import { publishResult, takePending } from './src/aios'` |
-| `app.json` | 自动登记两个 plugin（跟随项目已有写法，顶层或 `expo` 内） |
+| `plugins/withWidget.cjs` | 新建扩展 target `AiosWidget`、写 Info.plist 与 entitlements（写前自检 plist 标签配对）、拷 `*ActivityAttributes.swift` 进扩展、Copy Files 嵌进主 App |
+| `src/aios.js` | JS 侧 re-export，App 里 `import { publishResult, takePending, syncLiveActivity } from './src/aios'` |
+| `app.json` | 自动登记两个 plugin、补 `ios.infoPlist.NSSupportsLiveActivities`（跟随项目已有写法，顶层或 `expo` 内） |
 
 ## App 侧约定（7 款已接：VaxPlan / SaltMath / BakeMath / OvertimeExact / GestaCalc / ZoneExact / TrayExact）
 
@@ -42,15 +44,28 @@ node tools/gen-aios.mjs --slug <slug> --check    # 只预览实体/意图数量
 
 已知缺口：ZoneExact 状态不落盘（换算器不需要历史）；其余六款都有本地持久化。
 
+## 实时活动（Live Activity）· 2026-12-31 下沉到模板
+
+PourCure 上跑通的做法已通用化，新 App 生成即带：
+
+- 字段契约 `AiosLiveAttributes`（`modules/aios-shared/ios/AiosActivityAttributes.swift`）：`contextLabel` + `ContentState{headline, progress, footnote, ready}`。只放算好的结论，不放算法。要加字段改这一处，`withWidget.cjs` 会把同一份源码拷进扩展，两端永不漂移。
+- 视图 `targets/widget/AiosLiveActivity.swift`：锁屏卡片（小标题 / 大数值 / 进度条 / 脚注）+ 灵动岛四区与 compactLeading/trailing/minimal。不需要的产品直接删这个文件，`AiosWidget.swift` 的 Bundle 注册处有 `#if canImport(ActivityKit)` 兜底。
+- 桥 `AiosShared.syncLiveActivity({contextLabel, headline, progress, footnote, ready})` / `endLiveActivity()`：`#available(iOS 16.2)` + 模拟器闸门双保险；读字段时兼容早期命名（`pourName`/`stripLabel`/`targetHours`/`accumulatedHours`），把模板覆盖到老项目也不会把已有实时活动变成空白。
+- `app.json` 的 `ios.infoPlist.NSSupportsLiveActivities` 由 `gen-aios` 自动补（只加不改）。
+- 验收口径：`verify_ipa.py --ext <WidgetTarget> --plist-key NSSupportsLiveActivities --symbol syncLiveActivity` 必须 PASS 才能挂版本（§38 的发布闸门）。
+
 ## 边界与仍未验证的部分
 
-- `withWidget.cjs` 的 pbxproj 注入手法与 PartFit / VehicleVault 一致，但**本机（Windows）无法编译**；生成的 Swift 也**未经 swiftc 验证**。首次构建必须走 CI，并在日志里确认 `AiosShared` / `AppleFM` 两个 pod 真的装上（pod install 记录里能看到才算进包）。
+- `withWidget.cjs` 的 pbxproj 注入手法与 PartFit / VehicleVault 一致，但**本机（Windows）无法编译**；生成的 Swift 也**未经 swiftc 验证**。首次构建必须走 CI，并在日志里确认 `AiosShared` / `AppleFM` 两个 pod 真的装上（pod install 记录里能看到才算进包），以及日志里出现 `[withWidget] AiosWidget target added ... swifts=2`。
+- 实时活动的**画面**本机无法目检：模拟器没有 App Group 容器与实时活动宿主（`aiosDevicePublishEnabled=false` 整体短路），只能靠真机或 TestFlight 看锁屏/灵动岛。首次务必在真机上确认一次。
 - `EntityQuery.entities(for:)` 目前按 id 回填占位实体，`suggestedEntities()` 返回空 —— 已声明、未接业务数据。要真正让 Siri 选中「豆豆」这类实体，得把 pets / tanks 的快照写进 App Group 再读出来。
 - 签名：归档时用 `AIOS_PROFILE_MAIN` / `AIOS_PROFILE_WIDGET` / `AIOS_TEAM_ID` 注入描述文件；不设则走自动签名。
-- 控制中心控件、锁屏实时活动只在 manifest 的 `surfaces` 里声明，Swift 里还没有对应实现。
+- 控制中心控件（ControlWidget）只在 manifest 的 `surfaces` 里声明，Swift 里还没有对应实现。
 
 ## 坑
 
 - 本机 `fs.cpSync` 触发过 Node 崩溃（exit 0xC0000409），已改成 readdir + copyFileSync 递归复制。
 - `EntityQuery` 结构体必须带 `@available(iOS 16.0, *)`，否则引用 iOS 16 API 的实体类会编译失败。
-- `targets/widget` 必须恰好 1 个 `.swift`，否则插件直接抛错。
+- `targets/widget` 允许多个 `.swift`（实时活动是第二个），但**不能为空**；扩展目录里除 `*Widget.swift`/`*LiveActivity.swift` 之外还会多一份 `*ActivityAttributes.swift`（由插件从 modules 拷入，不要手写第二份）。
+- `gen-aios` 的 `modules/*/ios` 只**补缺失文件**，不再整目录覆盖：老项目里改过的原生实现（自带字段名的 Attributes、加了业务桥的 module）不会被模板冲掉。
+- 扩展 Info.plist 里 `</key>` 写错会让构建报 `PropertyListConversionError error 2`，错误信息不指向具体行；插件现在写盘前自检标签配对，别删这段。
