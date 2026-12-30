@@ -7,4 +7,6 @@ export {
   clearResult,
   setSpotlightJson,
   clearSpotlightJson,
+  syncLiveActivity,
+  endLiveActivity,
 } from '../modules/aios-shared';
