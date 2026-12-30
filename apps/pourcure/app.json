@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.pourcure",
-    "buildNumber": "5",
+    "buildNumber": "6",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSSupportsLiveActivities": true
@@ -19,9 +19,8 @@
   "plugins": [
     "./plugins/withUIScene.cjs",
     "./plugins/withAppIntents.cjs",
+    "./plugins/withWidget.cjs",
     "./plugins/withManualSign.cjs",
     "./plugins/withReleaseSigning.cjs"
   ]
 }
-
-
