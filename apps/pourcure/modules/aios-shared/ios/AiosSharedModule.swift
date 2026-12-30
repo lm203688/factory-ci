@@ -10,6 +10,15 @@ import WidgetKit
  *   setPending(json) 写 "aios.pending"，App Intent 把参数放这里再打开 App
  *   takePending()    读并清空 "aios.pending"，App 启动时消费一次
  */
+#if targetEnvironment(simulator)
+/// 模拟器里没有真正的 App Group 容器，也没有 widget / Spotlight 宿主：
+/// 一旦有数据触发写入与刷新，原生侧会抛 ObjC 异常并把 JS 调用方 abort 掉（JS 的 try/catch 捕不到）。
+/// 截图巡演跑的就是模拟器，因此这里整体关掉设备侧发布，只保留纯 JS 计算。
+private let aiosDevicePublishEnabled = false
+#else
+private let aiosDevicePublishEnabled = true
+#endif
+
 public class AiosSharedModule: Module {
   private var appGroup: String {
     var id = Bundle.main.bundleIdentifier ?? ""
@@ -27,6 +36,7 @@ public class AiosSharedModule: Module {
     Name("AiosShared")
 
     Function("setResult") { (json: String) in
+      guard aiosDevicePublishEnabled else { return true }
       guard let d = self.groupDefaults() else { return false }
       d.set(json, forKey: "aios.result")
       d.synchronize()
@@ -50,6 +60,7 @@ public class AiosSharedModule: Module {
     }
 
     Function("clearResult") {
+      guard aiosDevicePublishEnabled else { return true }
       guard let d = self.groupDefaults() else { return false }
       d.removeObject(forKey: "aios.result")
       d.synchronize()
@@ -61,6 +72,7 @@ public class AiosSharedModule: Module {
     /// 主 target 的 AIOSSpotlight 读它后真正调 indexAppEntities 落索引。
     /// 这里只落盘 + 发通知，不做索引（实体类型在主 target，pod 里拿不到）。
     Function("setSpotlight") { (json: String) in
+      guard aiosDevicePublishEnabled else { return true }
       guard let d = self.groupDefaults() else { return false }
       d.set(json, forKey: "aios.spotlight")
       d.synchronize()
@@ -69,6 +81,7 @@ public class AiosSharedModule: Module {
     }
 
     Function("clearSpotlight") {
+      guard aiosDevicePublishEnabled else { return true }
       guard let d = self.groupDefaults() else { return false }
       d.removeObject(forKey: "aios.spotlight")
       d.synchronize()
