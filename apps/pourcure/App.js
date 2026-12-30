@@ -12,7 +12,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as K from './src/pourcure.js';
 import { getTokens } from './src/shell/tokens.js';
-import { publishResult, takePending, setSpotlightJson } from './src/aios.js';
+import { publishResult, takePending, setSpotlightJson, syncLiveActivity } from './src/aios.js';
 
 const T = getTokens('dense');
 const STORE_KEY = 'pourcure:v1';
@@ -269,6 +269,14 @@ export default function App() {
     setSpotlightJson([
       { id: 'pour:' + (pour.name || 'untitled'), title: pour.name || 'Pour', subtitle: ELEMENT_LABELS[element] || element, value: shown },
     ]);
+    // 锁屏 / 灵动岛倒计时：读数每变一次推一次，结论只在 JS 内核算一次
+    syncLiveActivity({
+      pourName: pour.name || 'Pour',
+      stripLabel: shown,
+      targetHours: ready.targetHours,
+      accumulatedHours: ready.accumulatedHours,
+      ready: !!ready.readyAtISO,
+    });
   }, [ready, loaded, pour.name, element]);
 
   const addReading = () => {
