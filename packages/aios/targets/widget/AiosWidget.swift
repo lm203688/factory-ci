@@ -83,5 +83,12 @@ struct AiosWidget: Widget {
 struct AiosWidgetBundle: WidgetBundle {
     var body: some Widget {
         AiosWidget()
+        // 实时活动与小组件共用同一个扩展：ActivityKit 在 iOS 16.1 才有，
+        // 删掉 targets/widget/AiosLiveActivity.swift 后这里会自动退回只剩 AiosWidget。
+        #if canImport(ActivityKit)
+        if #available(iOS 16.1, *) {
+            AiosLiveActivityWidget()
+        }
+        #endif
     }
 }
