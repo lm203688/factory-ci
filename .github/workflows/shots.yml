@@ -55,6 +55,14 @@ jobs:
           cd ios
           WS=$(find . -maxdepth 1 -name "*.xcworkspace" | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
+          echo "--- extension dir ---"
+          ls -l ./PourCureWidget 2>/dev/null || echo "no ios/PourCureWidget"
+          echo "--- plist lint ---"
+          plutil -lint ./PourCureWidget/PourCureWidget-Info.plist 2>&1 || true
+          echo "--- plist head ---"
+          head -12 ./PourCureWidget/PourCureWidget-Info.plist 2>/dev/null || true
+          echo "--- pbxproj settings ---"
+          grep -n -E "INFOPLIST_FILE|PRODUCT_BUNDLE_IDENTIFIER|GENERATE_INFOPLIST_FILE" project.pbxproj | head -20
           xcodebuild build -workspace "$WS" -scheme "$SCHEME" \
             -configuration Release -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
