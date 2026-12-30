@@ -46,7 +46,7 @@ const WIDGET_INFO_PLIST = `<?xml version="1.0" encoding="UTF-8"?>
   <key>CFBundleName</key>
   <string>$(PRODUCT_NAME)</string>
   <key>CFBundlePackageType</key>
-  <string>XPC!</key>
+  <string>XPC!</string>
   <key>CFBundleShortVersionString</key>
   <string>$(MARKETING_VERSION)</string>
   <key>CFBundleVersion</key>
@@ -59,6 +59,17 @@ const WIDGET_INFO_PLIST = `<?xml version="1.0" encoding="UTF-8"?>
 </dict>
 </plist>
 `;
+
+// 生成的 plist 必须自检标签配对：一个 </key> 写错就会让 Xcode 的 ProcessInfoPlistFile
+// 以 SWBUtil.PropertyListConversionError error 2 失败（错误信息里根本不会指向这一行）
+function assertPlistXml(name, xml) {
+  xml.split('\n').forEach((line, i) => {
+    const m = /<(\w+)>(.*)<\/(\w+)>/.exec(line.trim());
+    if (m && m[1] !== m[3]) {
+      throw new Error(`[withWidget] ${name} line ${i + 1}: <${m[1]}> closed by </${m[3]}> -> ${line.trim()}`);
+    }
+  });
+}
 
 function copySources(config) {
   const noGroup = process.env.POURCURE_NO_APP_GROUP === '1';
@@ -73,9 +84,11 @@ function copySources(config) {
       for (const f of fs.readdirSync(srcDir)) {
         if (f.endsWith('.swift')) fs.copyFileSync(path.join(srcDir, f), path.join(dstDir, f));
       }
+      assertPlistXml(`${TARGET_NAME}-Info.plist`, WIDGET_INFO_PLIST);
       fs.writeFileSync(path.join(dstDir, `${TARGET_NAME}-Info.plist`), WIDGET_INFO_PLIST);
       if (!noGroup) {
         const entitlements = entitlementsXml(APP_GROUP);
+        assertPlistXml(`${TARGET_NAME}.entitlements`, entitlements);
         fs.writeFileSync(path.join(dstDir, `${TARGET_NAME}.entitlements`), entitlements);
         const appName = cfg.modRequest.projectName || 'PourCure';
         const appDir = path.join(iosDir, appName);
