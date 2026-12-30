@@ -7,6 +7,8 @@ type AiosSharedShape = {
   clearResult: () => boolean;
   setSpotlight: (json: string) => boolean;
   clearSpotlight: () => boolean;
+  syncLiveActivity: (json: string) => boolean;
+  endLiveActivity: () => boolean;
 };
 
 let mod: AiosSharedShape | null = null;
@@ -70,6 +72,33 @@ export function clearSpotlightJson(): boolean {
   if (!mod) return false;
   try {
     return mod.clearSpotlight();
+  } catch {
+    return false;
+  }
+}
+
+export type AiosLiveState = {
+  pourName: string;
+  stripLabel: string;
+  targetHours: number;
+  accumulatedHours: number;
+  ready: boolean;
+};
+
+/** 启动或更新锁屏 / 灵动岛倒计时；失败静默（无原生模块 = 模拟器/网页预览） */
+export function syncLiveActivity(state: AiosLiveState): boolean {
+  if (!mod) return false;
+  try {
+    return mod.syncLiveActivity(JSON.stringify(state));
+  } catch {
+    return false;
+  }
+}
+
+export function endLiveActivity(): boolean {
+  if (!mod) return false;
+  try {
+    return mod.endLiveActivity();
   } catch {
     return false;
   }
