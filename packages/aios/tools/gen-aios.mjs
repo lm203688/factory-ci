@@ -9,7 +9,8 @@
  * 读 src/manifest.json 的 aiSurfaces，生成：
  *   targets/appintents/<App>Intents.swift   实体占位 + 参数化 Intent（写 App Group 后打开 App）+ 读上一次结果
  *   targets/widget/<App>Widget.swift        通用小组件（读 aios.result）
- *   modules/aios-shared/                     App Group 桥
+ *   targets/widget/AiosLiveActivity.swift   锁屏 / 灵动岛实时活动（展示 AiosLiveAttributes）
+ *   modules/aios-shared/                     App Group 桥（含 syncLiveActivity / endLiveActivity）
  *   modules/applemf/                          Foundation Models 桥（已有则跳过）
  *   plugins/withAppIntents.cjs / withWidget.cjs
  *   src/aios.js                               JS 侧发布结果 / 取待处理参数
@@ -394,8 +395,20 @@ function patchAppJson() {
     added.push('withWidget');
   }
   root.plugins = plugins;
+  // 实时活动需要主 App 的 Info.plist 带这个键，不然 Activity.request 直接失效。
+  // 只加不改：已有值不动，没 ios/infoPlist 结构就补一层。
+  let plistNote = '';
+  const ios = root.ios && typeof root.ios === 'object' ? root.ios : (root.ios = {});
+  const infoPlist = ios.infoPlist && typeof ios.infoPlist === 'object' ? ios.infoPlist : (ios.infoPlist = {});
+  if (infoPlist.NSSupportsLiveActivities !== true) {
+    infoPlist.NSSupportsLiveActivities = true;
+    plistNote = '已补 NSSupportsLiveActivities';
+  }
   fs.writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`, 'utf8');
-  return added.length ? `已登记插件：${added.join(' / ')}` : '插件已存在';
+  const parts = [];
+  if (added.length) parts.push(`已登记插件：${added.join(' / ')}`);
+  if (plistNote) parts.push(plistNote);
+  return parts.length ? parts.join('；') : '插件已存在';
 }
 
 const files = [];
@@ -403,6 +416,9 @@ files.push([path.join(projectDir, 'targets', 'appintents', `${appName.replace(/[
 // 即使这次 manifest 没声明实体也要生成：SceneDelegate 会无条件调 bootstrap()
 files.push([path.join(projectDir, 'targets', 'appintents', `${appName.replace(/[^A-Za-z0-9]/g, '')}Spotlight.swift`), swiftSpotlight()]);
 files.push([path.join(projectDir, 'targets', 'widget', 'AiosWidget.swift'), fs.readFileSync(path.join(PKG, 'targets', 'widget', 'AiosWidget.swift'), 'utf8')]);
+// 实时活动：内容由内核算完通过 syncLiveActivity 送进来，视图是通用的一套，各 App 只需在
+// manifest 里声明 surfaces 并调用 syncLiveActivity；不需要的删掉这个文件即可（Bundle 里有 #if 兜底）。
+files.push([path.join(projectDir, 'targets', 'widget', 'AiosLiveActivity.swift'), fs.readFileSync(path.join(PKG, 'targets', 'widget', 'AiosLiveActivity.swift'), 'utf8')]);
 files.push([path.join(projectDir, 'src', 'aios.js'), jsHelper]);
 
 if (checkOnly) {
@@ -423,14 +439,19 @@ if (copyIfMissing(path.join(PKG, 'plugins', 'withAppIntents.cjs'), path.join(pro
 if (copyIfMissing(path.join(PKG, 'plugins', 'withWidget.cjs'), path.join(projectDir, 'plugins', 'withWidget.cjs'))) copied.push('plugins/withWidget.cjs');
 if (copyIfMissing(path.join(PKG, 'modules', 'aios-shared'), path.join(projectDir, 'modules', 'aios-shared'))) copied.push('modules/aios-shared');
 if (copyIfMissing(path.join(PKG, 'modules', 'applemf'), path.join(projectDir, 'modules', 'applemf'))) copied.push('modules/applemf');
-// ios/ 子目录单独补：早期复制模块时还没有原生实现，缺 podspec 会导致 autolinking 找不到 pod
+// ios/ 子目录单独补：早期复制模块时还没有原生实现，缺 podspec 会导致 autolinking 找不到 pod。
+// 只补缺失文件——老项目里已经按需改过的原生实现（比如自带字段名的 ActivityAttributes、
+// 加过业务桥的 AiosSharedModule）绝不能被模板整目录覆盖，这是 §38 那条「本地旧副本覆盖丢配置」的同型雷。
 for (const mod of ['aios-shared', 'applemf']) {
   const iosSrc = path.join(PKG, 'modules', mod, 'ios');
   const iosDst = path.join(projectDir, 'modules', mod, 'ios');
   if (!fs.existsSync(iosSrc)) continue;
-  copyTree(iosSrc, iosDst);
-  copied.push(`modules/${mod}/ios`);
+  const filled = [];
+  for (const f of fs.readdirSync(iosSrc)) {
+    if (copyIfMissing(path.join(iosSrc, f), path.join(iosDst, f))) filled.push(f);
+  }
+  if (filled.length) copied.push(`modules/${mod}/ios (补 ${filled.join(', ')})`);
 }
 if (copied.length) console.log(`  复制 ${copied.join(', ')}`);
 console.log(`  ${patchAppJson()}`);
-console.log(`✓ ${appName} AIOS 层生成完成：${entities.length} 实体 / ${intents.length} Intent / 1 小组件 / AppleFM 桥`);
+console.log(`✓ ${appName} AIOS 层生成完成：${entities.length} 实体 / ${intents.length} Intent / 1 小组件 + 实时活动 / AppleFM 桥`);
