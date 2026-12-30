@@ -97,13 +97,13 @@ public class AiosSharedModule: Module {
     /// 这里只做「启动或更新」，真正的更新在后台 Task 里跑，JS 侧永不等待原生。
     Function("syncLiveActivity") { (json: String) in
       guard aiosDevicePublishEnabled else { return true }
-      PourCureLiveBridge.sync(json: json)
+      if #available(iOS 16.2, *) { PourCureLiveBridge.sync(json: json) }
       return true
     }
 
     Function("endLiveActivity") {
       guard aiosDevicePublishEnabled else { return true }
-      PourCureLiveBridge.end()
+      if #available(iOS 16.2, *) { PourCureLiveBridge.end() }
       return true
     }
   }
