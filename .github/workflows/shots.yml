@@ -116,11 +116,18 @@ jobs:
           mkdir -p "$OUT"
           xcrun simctl uninstall "$DEV" "$BUNDLE" || true
           xcrun simctl install "$DEV" "$APP"
+          LOG="$RUNNER_TEMP/pcout.log"
+          xcrun simctl spawn "$DEV" log stream --style compact --predicate 'processImagePath CONTAINS "PourCure"' > "$LOG" 2>&1 &
+          LOGPID=$!
+          sleep 2
           xcrun simctl launch --terminate-running-process "$DEV" "$BUNDLE"
           for i in $(seq 1 44); do
             xcrun simctl io "$DEV" screenshot "$OUT/f$(printf "%02d" $i).png" >/dev/null 2>&1 || true
             sleep 3
           done
+          kill $LOGPID 2>/dev/null || true
+          echo "--- app log hunt ---"
+          grep -iE "exception|terminating|uncaught|fatal|abort|AiosShared|setResult|setSpotlight" "$LOG" | head -60 || true
           ls -1 "$OUT" | wc -l
           # 像素尺寸直接打进日志：iPhone 6.7/6.9 槽要 1290×2796 或 1320×2868，抓错设备当场能看出来
           sips -g pixelWidth -g pixelHeight "$OUT/f01.png" || true
