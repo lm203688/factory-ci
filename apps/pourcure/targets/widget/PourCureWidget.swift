@@ -127,6 +127,9 @@ struct PourCureWidgetBundle: WidgetBundle {
   @WidgetBundleBuilder
   var body: some Widget {
     PourCureStatusWidget()
+    if #available(iOS 16.1, *) {
+      PourCureLiveActivity()
+    }
     if #available(iOS 18.0, *) {
       StartPourControl()
     }
