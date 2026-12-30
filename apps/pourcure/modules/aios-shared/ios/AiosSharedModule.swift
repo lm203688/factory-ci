@@ -1,6 +1,10 @@
 import ExpoModulesCore
 import WidgetKit
 
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
+
 /**
  * AIOS App Group 桥：主 App 与小组件共享 UserDefaults。
  * 约定 group id = "group." + 主 App bundle id（扩展 bundle id 去掉 .widget 后缀后同源）。
@@ -88,5 +92,58 @@ public class AiosSharedModule: Module {
       NotificationCenter.default.post(name: Notification.Name("aios.spotlight.sync"), object: nil)
       return true
     }
+
+    /// Live Activity：把已经算好的 strip 结论推到锁屏 / 灵动岛。
+    /// 这里只做「启动或更新」，真正的更新在后台 Task 里跑，JS 侧永不等待原生。
+    Function("syncLiveActivity") { (json: String) in
+      guard aiosDevicePublishEnabled else { return true }
+      PourCureLiveBridge.sync(json: json)
+      return true
+    }
+
+    Function("endLiveActivity") {
+      guard aiosDevicePublishEnabled else { return true }
+      PourCureLiveBridge.end()
+      return true
+    }
   }
 }
+
+#if canImport(ActivityKit)
+/// 只在有真实容器、真实宿主（真机 / iOS 16.2+）时才会被走到；
+/// 模拟器里 `aiosDevicePublishEnabled` 为 false，调用方直接短路，避免截图巡演被灵动岛干扰。
+@available(iOS 16.2, *)
+private enum PourCureLiveBridge {
+  static func sync(json: String) {
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+    guard let data = json.data(using: .utf8),
+          let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+    let name = (obj["pourName"] as? String) ?? "Pour"
+    let label = (obj["stripLabel"] as? String) ?? "—"
+    let target = (obj["targetHours"] as? Double) ?? 12
+    let acc = (obj["accumulatedHours"] as? Double) ?? 0
+    let ready = (obj["ready"] as? Bool) ?? false
+    let state = PourCureActivityAttributes.ContentState(
+      stripLabel: label, targetHours: target, accumulatedHours: acc, ready: ready)
+    let content = ActivityContent(state: state, staleDate: nil)
+    Task {
+      if let existing = Activity<PourCureActivityAttributes>.activities.first {
+        await existing.update(content)
+      } else {
+        _ = try? Activity.request(
+          attributes: PourCureActivityAttributes(pourName: name),
+          content: content,
+          pushType: nil)
+      }
+    }
+  }
+
+  static func end() {
+    Task {
+      for activity in Activity<PourCureActivityAttributes>.activities {
+        await activity.end(nil, dismissalPolicy: .immediate)
+      }
+    }
+  }
+}
+#endif
