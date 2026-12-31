@@ -26,6 +26,10 @@ private let aiosDevicePublishEnabled = false
 private let aiosDevicePublishEnabled = true
 #endif
 
+/// 实时活动只依赖 ActivityKit，不需要 App Group 容器，模拟器里同样能起：
+/// 这样 CI 截图巡演才能拍到锁屏 / 灵动岛的真实画面。
+private let aiosLiveActivityEnabled = true
+
 public class AiosSharedModule: Module {
   private var appGroup: String {
     var id = Bundle.main.bundleIdentifier ?? ""
@@ -101,13 +105,13 @@ public class AiosSharedModule: Module {
     /// Live Activity：把已经算好的结论推到锁屏 / 灵动岛。
     /// 这里只做「启动或更新」，ActivityKit 的异步更新在后台 Task 里跑，JS 侧永不等待原生。
     Function("syncLiveActivity") { (json: String) in
-      guard aiosDevicePublishEnabled else { return true }
+      guard aiosLiveActivityEnabled else { return true }
       if #available(iOS 16.2, *) { AiosLiveBridge.sync(json: json) }
       return true
     }
 
     Function("endLiveActivity") {
-      guard aiosDevicePublishEnabled else { return true }
+      guard aiosLiveActivityEnabled else { return true }
       if #available(iOS 16.2, *) { AiosLiveBridge.end() }
       return true
     }
