@@ -63,8 +63,10 @@ struct RenderCard {
 
   @MainActor
   static func render<V: View>(_ view: V, size: CGSize, outDir: String, name: String) {
+    // 宽度按锁屏卡片的实际占位定死，高度让视图自己撑 —— 系统给锁屏卡片的高度也是内容驱动的，
+    // 写死一个高度只会把底行文字裁掉，误报「截断」。
     let content = view
-      .frame(width: size.width, height: size.height, alignment: .topLeading)
+      .frame(width: size.width, alignment: .topLeading)
       .background(PourCardContent.bg)
 
     // 用 NSHostingView + cacheDisplay，而不是 ImageRenderer：
@@ -72,13 +74,16 @@ struct RenderCard {
     // 走真实视图层级光栅化才能拿到控件的本来样子。
     let host = NSHostingView(rootView: content)
     host.frame = NSRect(x: 0, y: 0, width: size.width, height: size.height)
-    host.wantsLayer = true
+    host.layoutSubtreeIfNeeded()
+
+    let height = max(size.height, ceil(host.fittingSize.height))
+    host.frame = NSRect(x: 0, y: 0, width: size.width, height: height)
     host.layoutSubtreeIfNeeded()
 
     let scale: CGFloat = 3
     guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil,
                                      pixelsWide: Int(size.width * scale),
-                                     pixelsHigh: Int(size.height * scale),
+                                     pixelsHigh: Int(height * scale),
                                      bitsPerSample: 8, samplesPerPixel: 4,
                                      hasAlpha: true, isPlanar: false,
                                      colorSpaceName: .deviceRGB,
@@ -86,8 +91,21 @@ struct RenderCard {
       print("FAIL \(name): cannot allocate bitmap")
       return
     }
-    rep.size = size          // 让绘制按 point 走，位图本身是 3x
+    rep.size = CGSize(width: size.width, height: height)   // 让绘制按 point 走，位图本身是 3x
     host.cacheDisplay(in: host.bounds, to: rep)
+
+    guard let data = rep.representation(using: .png, properties: [:]) else {
+      print("FAIL \(name): png encode failed")
+      return
+    }
+    let path = (outDir as NSString).appendingPathComponent(name)
+    do {
+      try data.write(to: URL(fileURLWithPath: path))
+      print("OK \(name) \(rep.pixelsWide)x\(rep.pixelsHigh) \(data.count)B")
+    } catch {
+      print("FAIL \(name): \(error)")
+    }
+  }
 
     guard let data = rep.representation(using: .png, properties: [:]) else {
       print("FAIL \(name): png encode failed")
