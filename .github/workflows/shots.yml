@@ -9,6 +9,10 @@ on:
       device:
         description: "iPhone 16 Pro Max, or iPad (name is matched as a substring of the simulator name)"
         default: "iPhone 16 Pro Max"
+      live_probe:
+        description: "true = after the screenshot tour, background the app and capture the Live Activity (Lock Screen / Dynamic Island)"
+        required: false
+        default: "false"
       runs_on:
         description: "Runner label. macos-15 = GitHub-hosted standard; xcode-27 = the macOS 27 / Xcode 27 pool used by release.yml"
         required: false
@@ -134,6 +138,20 @@ jobs:
           ls -1 "$OUT" | wc -l
           # 像素尺寸直接打进日志：iPhone 6.7/6.9 槽要 1290×2796 或 1320×2868，抓错设备当场能看出来
           sips -g pixelWidth -g pixelHeight "$OUT/f01.png" || true
+          if [ "${{ github.event.inputs.live_probe }}" = "true" ]; then
+            echo "--- live activity probe ---"
+            # 把 App 顶到后台：实时活动会出现在灵动岛（真机/模拟器同款 compact 形态）
+            xcrun simctl launch "$DEV" com.apple.Preferences >/dev/null 2>&1 || true
+            sleep 6
+            xcrun simctl io "$DEV" screenshot "$OUT/live01-home.png" >/dev/null 2>&1 || true
+            # 再试锁屏形态：老版 simctl 没有 lock 命令，notify 是尽力而为，失败不阻断
+            xcrun simctl spawn "$DEV" notifyutil -p com.apple.springboard.lockcomplete >/dev/null 2>&1 || true
+            sleep 4
+            xcrun simctl io "$DEV" screenshot "$OUT/live02-lock.png" >/dev/null 2>&1 || true
+            echo "--- activity log ---"
+            grep -iE "ActivityKit|LiveActivity|areActivitiesEnabled|attributes" "$LOG" | tail -40 || true
+            ls -1 "$OUT" | tail -4
+          fi
 
       - name: Crash reports
         if: always()
