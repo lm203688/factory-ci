@@ -69,3 +69,9 @@ PourCure 上跑通的做法已通用化，新 App 生成即带：
 - `targets/widget` 允许多个 `.swift`（实时活动是第二个），但**不能为空**；扩展目录里除 `*Widget.swift`/`*LiveActivity.swift` 之外还会多一份 `*ActivityAttributes.swift`（由插件从 modules 拷入，不要手写第二份）。
 - `gen-aios` 的 `modules/*/ios` 只**补缺失文件**，不再整目录覆盖：老项目里改过的原生实现（自带字段名的 Attributes、加了业务桥的 module）不会被模板冲掉。
 - 扩展 Info.plist 里 `</key>` 写错会让构建报 `PropertyListConversionError error 2`，错误信息不指向具体行；插件现在写盘前自检标签配对，别删这段。
+
+## 实时活动在模拟器里也能出画面（2026-12-31）
+
+- 原先模板把 `syncLiveActivity` / `endLiveActivity` 和 UserDefaults 一起挂在 `aiosDevicePublishEnabled` 下，模拟器里恒 false，导致 CI 截图巡演永远拍不到锁屏 / 灵动岛，只能等真机。
+- 现在拆成两道闸：`aiosDevicePublishEnabled`（App Group / WidgetCenter，模拟器仍关，因为没有容器会 abort）与 `aiosLiveActivityEnabled`（恒 true，ActivityKit 不需要容器，内部再用 `ActivityAuthorizationInfo().areActivitiesEnabled` 兜底）。
+- 用法：`shots.yml` 带 `live_probe=true` 跑一次，巡演结束后会把 App 顶到后台并抓 `live01-home.png`（灵动岛 compact）/ `live02-lock.png`（锁屏，simctl 没有 lock 命令，靠 notify 尽力而为）。
