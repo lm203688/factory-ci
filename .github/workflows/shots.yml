@@ -67,7 +67,7 @@ jobs:
             plutil -lint "$p" || true
           done
           echo "--- pbxproj settings ---"
-          grep -n -E "INFOPLIST_FILE|PRODUCT_BUNDLE_IDENTIFIER|GENERATE_INFOPLIST_FILE" project.pbxproj | head -20
+          grep -n -E "INFOPLIST_FILE|PRODUCT_BUNDLE_IDENTIFIER|GENERATE_INFOPLIST_FILE" ./*.xcodeproj/project.pbxproj | head -20
           xcodebuild build -workspace "$WS" -scheme "$SCHEME" \
             -configuration Release -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
@@ -140,17 +140,26 @@ jobs:
           sips -g pixelWidth -g pixelHeight "$OUT/f01.png" || true
           if [ "${{ github.event.inputs.live_probe }}" = "true" ]; then
             echo "--- live activity probe ---"
-            # 把 App 顶到后台：实时活动会出现在灵动岛（真机/模拟器同款 compact 形态）
+            # 1) 顶到后台，先试灵动岛 compact（模拟器不保证合成岛层，拍不到也不代表实时活动没起）
             xcrun simctl launch "$DEV" com.apple.Preferences >/dev/null 2>&1 || true
             sleep 6
             xcrun simctl io "$DEV" screenshot "$OUT/live01-home.png" >/dev/null 2>&1 || true
-            # 再试锁屏形态：老版 simctl 没有 lock 命令，notify 是尽力而为，失败不阻断
-            xcrun simctl spawn "$DEV" notifyutil -p com.apple.springboard.lockcomplete >/dev/null 2>&1 || true
+            # 2) 真正锁屏：simctl 没有 lock 子命令，只能开 Simulator.app 走 Cmd+L / Device>Lock
+            UDID=$(xcrun simctl list devices | grep -F "$DEV (" | head -1 | grep -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}" || true)
+            echo "udid=$UDID"
+            if [ -n "$UDID" ]; then open -a Simulator --args -CurrentDeviceUDID "$UDID" >/dev/null 2>&1 || true; else open -a Simulator >/dev/null 2>&1 || true; fi
+            sleep 10
+            osascript -e 'tell application "Simulator" to activate' >/dev/null 2>&1 || true
+            sleep 2
+            osascript -e 'tell application "System Events" to keystroke "l" using {command down}' >/dev/null 2>&1 || true
             sleep 4
             xcrun simctl io "$DEV" screenshot "$OUT/live02-lock.png" >/dev/null 2>&1 || true
+            osascript -e 'tell application "System Events" to tell process "Simulator" to click menu item "Lock" of menu "Device" of menu bar 1' >/dev/null 2>&1 || true
+            sleep 4
+            xcrun simctl io "$DEV" screenshot "$OUT/live03-lockmenu.png" >/dev/null 2>&1 || true
             echo "--- activity log ---"
-            grep -iE "ActivityKit|LiveActivity|areActivitiesEnabled|attributes" "$LOG" | tail -40 || true
-            ls -1 "$OUT" | tail -4
+            grep -iE "Requesting an activity|Received new activity|ActivityState" "$LOG" | tail -10 || true
+            ls -1 "$OUT" | tail -6
           fi
 
       - name: Crash reports
