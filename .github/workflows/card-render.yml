@@ -14,9 +14,9 @@ on:
         required: false
         default: "pourcure"
       runs_on:
-        description: "runner label"
+        description: "runner label (macos-26 起得快；macos-15 这个号经常排 15 分钟还被取消)"
         required: false
-        default: "macos-15"
+        default: "macos-26"
 
 jobs:
   render:
