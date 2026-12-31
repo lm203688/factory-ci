@@ -75,3 +75,13 @@ PourCure 上跑通的做法已通用化，新 App 生成即带：
 - 原先模板把 `syncLiveActivity` / `endLiveActivity` 和 UserDefaults 一起挂在 `aiosDevicePublishEnabled` 下，模拟器里恒 false，导致 CI 截图巡演永远拍不到锁屏 / 灵动岛，只能等真机。
 - 现在拆成两道闸：`aiosDevicePublishEnabled`（App Group / WidgetCenter，模拟器仍关，因为没有容器会 abort）与 `aiosLiveActivityEnabled`（恒 true，ActivityKit 不需要容器，内部再用 `ActivityAuthorizationInfo().areActivitiesEnabled` 兜底）。
 - 用法：`shots.yml` 带 `live_probe=true` 跑一次，巡演结束后会把 App 顶到后台并抓 `live01-home.png`（灵动岛 compact）/ `live02-lock.png`（锁屏，simctl 没有 lock 命令，靠 notify 尽力而为）。
+
+## 锁屏卡片的像素目检（card-render）
+
+模拟器里 `Activity.request` 能成功、日志能证明活动是 active，但 `simctl` 截不到锁屏卡片和灵动岛的像素（`simctl` 没有 lock 子命令，runner 上的 GUI 锁屏又被 TCC 挡死）。所以要「看长什么样」只能换路子：把卡片的内容视图当成普通 SwiftUI 视图，在 macOS 上渲染成 PNG。
+
+- 要求：卡片内容抽成**纯 SwiftUI 视图**（只吃标量参数，放在 `#if os(iOS) && canImport(ActivityKit)` 闸门之外），iOS 侧再包一层读 `ActivityViewContext` 的壳。
+- 闸门必须写 `os(iOS) && canImport(...)`，不能只写 `canImport`：macOS 26 的 SDK 里 ActivityKit 也能 import，只写 canImport 会在 macOS 上把 `DynamicIsland` 那一套一起编进来然后报错。
+- 跑法：`gh workflow run card-render.yml -f slug=<slug>`（默认 macos-26，起得快；macos-15 这个号常排 15 分钟还被取消）。产物是 `00-control` + 各状态卡片 PNG。
+- 渲染口径：宽度按锁屏卡片真实占位（361pt），高度取视图的 fitting size —— 写死高度会把底行裁掉，误报"截断"。用 `NSHostingView` + `cacheDisplay`，**不要用 ImageRenderer**：它会把 `ProgressView` 画成黄条加禁止符号的占位块。
+- 别指望它证明系统集成：这套图没有壁纸、没有系统卡片材质、没有灵动岛。系统那一半靠 ActivityKit 日志，像素这一半靠这张图，两者合起来才是完整证据。
