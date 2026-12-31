@@ -1,14 +1,14 @@
 import SwiftUI
 import WidgetKit
 
-#if canImport(ActivityKit)
+#if os(iOS) && canImport(ActivityKit)
 import ActivityKit
 
 /// AIOS 通用 Live Activity：锁屏卡片 + 灵动岛（展开 / 收起 / 极简）。
 /// 数据由主 App 通过 `AiosShared.syncLiveActivity` 推进来，既不在这里取数据，也不在这里算数。
 ///
 /// 不用 Live Activity 的 App 直接删掉本文件即可：`AiosWidget.swift` 里的注册处
-/// 用 `#if canImport(ActivityKit)` 兜住，删了也照样编译。
+/// 用 `#if os(iOS) && canImport(ActivityKit)` 兜住，删了也照样编译。
 
 private let liveInk = Color(red: 0.910, green: 0.929, blue: 0.957)
 private let liveSub = Color(red: 0.545, green: 0.596, blue: 0.659)
