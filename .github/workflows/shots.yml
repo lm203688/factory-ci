@@ -55,12 +55,13 @@ jobs:
           cd ios
           WS=$(find . -maxdepth 1 -name "*.xcworkspace" | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
-          echo "--- extension dir ---"
-          ls -l ./PourCureWidget 2>/dev/null || echo "no ios/PourCureWidget"
-          echo "--- plist lint ---"
-          plutil -lint ./PourCureWidget/PourCureWidget-Info.plist 2>&1 || true
-          echo "--- plist head ---"
-          head -12 ./PourCureWidget/PourCureWidget-Info.plist 2>/dev/null || true
+          echo "--- extension dirs ---"
+          ls -d ./*Widget 2>/dev/null || echo "no *Widget extension dir (app ships no widget/extension)"
+          for p in ./*Widget/*-Info.plist; do
+            [ -f "$p" ] || continue
+            echo "--- plutil $p"
+            plutil -lint "$p" || true
+          done
           echo "--- pbxproj settings ---"
           grep -n -E "INFOPLIST_FILE|PRODUCT_BUNDLE_IDENTIFIER|GENERATE_INFOPLIST_FILE" project.pbxproj | head -20
           xcodebuild build -workspace "$WS" -scheme "$SCHEME" \
@@ -116,8 +117,10 @@ jobs:
           mkdir -p "$OUT"
           xcrun simctl uninstall "$DEV" "$BUNDLE" || true
           xcrun simctl install "$DEV" "$APP"
-          LOG="$RUNNER_TEMP/pcout.log"
-          xcrun simctl spawn "$DEV" log stream --style compact --predicate 'processImagePath CONTAINS "PourCure"' > "$LOG" 2>&1 &
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist" 2>/dev/null || echo "")
+          [ -n "$EXEC" ] || EXEC=$(basename "$APP" .app)
+          LOG="$RUNNER_TEMP/app.log"
+          xcrun simctl spawn "$DEV" log stream --style compact --predicate "processImagePath CONTAINS \"$EXEC\"" > "$LOG" 2>&1 &
           LOGPID=$!
           sleep 2
           xcrun simctl launch --terminate-running-process "$DEV" "$BUNDLE"
@@ -126,8 +129,8 @@ jobs:
             sleep 3
           done
           kill $LOGPID 2>/dev/null || true
-          echo "--- app log hunt ---"
-          grep -iE "exception|terminating|uncaught|fatal|abort|AiosShared|setResult|setSpotlight" "$LOG" | head -60 || true
+          echo "--- app log hunt ($EXEC) ---"
+          grep -iE "exception|terminating|uncaught|fatal|abort|AiosShared|setResult|setSpotlight|syncLiveActivity|endLiveActivity" "$LOG" | head -60 || true
           ls -1 "$OUT" | wc -l
           # 像素尺寸直接打进日志：iPhone 6.7/6.9 槽要 1290×2796 或 1320×2868，抓错设备当场能看出来
           sips -g pixelWidth -g pixelHeight "$OUT/f01.png" || true
