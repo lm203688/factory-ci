@@ -85,3 +85,10 @@ PourCure 上跑通的做法已通用化，新 App 生成即带：
 - 跑法：`gh workflow run card-render.yml -f slug=<slug>`（默认 macos-26，起得快；macos-15 这个号常排 15 分钟还被取消）。产物是 `00-control` + 各状态卡片 PNG。
 - 渲染口径：宽度按锁屏卡片真实占位（361pt），高度取视图的 fitting size —— 写死高度会把底行裁掉，误报"截断"。用 `NSHostingView` + `cacheDisplay`，**不要用 ImageRenderer**：它会把 `ProgressView` 画成黄条加禁止符号的占位块。
 - 别指望它证明系统集成：这套图没有壁纸、没有系统卡片材质、没有灵动岛。系统那一半靠 ActivityKit 日志，像素这一半靠这张图，两者合起来才是完整证据。
+
+## iOS 侧编译的秒级闸门（ios-typecheck，2026-12-31）
+
+- 为什么：`build.yml` 的 compile 跑在 `macos-15` 池（晚高峰经常排 10 分钟以上、甚至 15 分钟排队后被取消），只改了 widget/LiveActivity 的 Swift 时没必要等整套 expo prebuild + pod install。
+- 跑法：`gh workflow run ios-typecheck.yml -f slug=<slug>`（默认 macos-26）。它只做一件事：`xcrun swiftc -typecheck -sdk <iphonesimulator sdk> -target arm64-apple-ios17.0-simulator` 过三个文件 —— `modules/aios-shared/ios/*ActivityAttributes.swift` + `targets/widget/*.swift`。
+- 起起来后只要 ~25 秒（2026-12-31 pourcure：run 52996777630，Xcode 26.6 / iPhoneSimulator26.5 SDK，`TYPECHECK OK`，无警告）。排队仍看免费的 macOS 池脸色：那天两次 15 分钟内没分到机器被取消，第三次排 11 分钟才起。
+- 覆盖：`#if os(iOS) && canImport(ActivityKit)` 那一支在 iOS SDK 下是真编的（DynamicIsland / ActivityViewContext 都过）。不覆盖：expo 生成的工程、pod、签名 —— 那是 build.yml 的活。
