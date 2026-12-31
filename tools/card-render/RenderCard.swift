@@ -67,14 +67,28 @@ struct RenderCard {
       .frame(width: size.width, height: size.height, alignment: .topLeading)
       .background(PourCardContent.bg)
 
-    let renderer = ImageRenderer(content: content)
-    renderer.scale = 3
+    // 用 NSHostingView + cacheDisplay，而不是 ImageRenderer：
+    // ImageRenderer 会把 ProgressView 之类 AppKit 支撑的控件画成占位块（黄条 + 禁止符号），
+    // 走真实视图层级光栅化才能拿到控件的本来样子。
+    let host = NSHostingView(rootView: content)
+    host.frame = NSRect(x: 0, y: 0, width: size.width, height: size.height)
+    host.wantsLayer = true
+    host.layoutSubtreeIfNeeded()
 
-    guard let cg = renderer.cgImage else {
-      print("FAIL \(name): ImageRenderer returned nil cgImage")
+    let scale: CGFloat = 3
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil,
+                                     pixelsWide: Int(size.width * scale),
+                                     pixelsHigh: Int(size.height * scale),
+                                     bitsPerSample: 8, samplesPerPixel: 4,
+                                     hasAlpha: true, isPlanar: false,
+                                     colorSpaceName: .deviceRGB,
+                                     bytesPerRow: 0, bitsPerPixel: 0) else {
+      print("FAIL \(name): cannot allocate bitmap")
       return
     }
-    let rep = NSBitmapImageRep(cgImage: cg)
+    rep.size = size          // 让绘制按 point 走，位图本身是 3x
+    host.cacheDisplay(in: host.bounds, to: rep)
+
     guard let data = rep.representation(using: .png, properties: [:]) else {
       print("FAIL \(name): png encode failed")
       return
@@ -82,7 +96,7 @@ struct RenderCard {
     let path = (outDir as NSString).appendingPathComponent(name)
     do {
       try data.write(to: URL(fileURLWithPath: path))
-      print("OK \(name) \(cg.width)x\(cg.height) \(data.count)B")
+      print("OK \(name) \(rep.pixelsWide)x\(rep.pixelsHigh) \(data.count)B")
     } catch {
       print("FAIL \(name): \(error)")
     }
