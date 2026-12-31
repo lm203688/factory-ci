@@ -1,0 +1,57 @@
+name: card-render
+
+# 把 Live Activity 锁屏卡片的内容视图渲染成 PNG，供人目检。
+# 为什么要有这条：模拟器能起活动（ActivityKit 日志可证），但 simctl 截不到锁屏
+# 与灵动岛的像素，GUI 锁屏在 runner 上被 TCC 挡死。于是把「视图长什么样」单独拿出来
+# 在 macOS 上渲染 —— 与 App 内运行的是同一份 Swift 源码。
+# 注意：这是视图渲染图，不是系统合成图（无壁纸、无系统卡片材质、无灵动岛）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "app slug under apps/ (harness 目前只有 pourcure)"
+        required: false
+        default: "pourcure"
+      runs_on:
+        description: "runner label"
+        required: false
+        default: "macos-15"
+
+jobs:
+  render:
+    runs-on: ${{ github.event.inputs.runs_on || 'macos-15' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          for app in $(ls -d /Applications/Xcode*.app 2>/dev/null | sort -Vr); do
+            [ -d "$app/Contents/Developer" ] && { sudo xcode-select -s "$app/Contents/Developer"; break; }
+          done
+          xcodebuild -version
+          swift --version
+
+      - name: Render lock-screen card
+        run: |
+          set -euo pipefail
+          SLUG="${{ github.event.inputs.slug || 'pourcure' }}"
+          SRC=$(ls apps/$SLUG/targets/widget/*LiveActivity*.swift | head -1)
+          echo "slug=$SLUG"
+          echo "src=$SRC"
+          OUT="$RUNNER_TEMP/cards"
+          mkdir -p "$OUT"
+          xcrun swiftc -O tools/card-render/RenderCard.swift "$SRC" -o "$RUNNER_TEMP/cardrender"
+          "$RUNNER_TEMP/cardrender" "$OUT"
+          echo "=== produced ==="
+          ls -l "$OUT"
+          test -f "$OUT/01-progress.png"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: card-render
+          path: ${{ runner.temp }}/cards/*.png
+          if-no-files-found: warn
