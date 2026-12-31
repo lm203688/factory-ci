@@ -23,6 +23,11 @@ private let aiosDevicePublishEnabled = false
 private let aiosDevicePublishEnabled = true
 #endif
 
+/// 实时活动走 ActivityKit，不碰 App Group 容器，因此模拟器里也能起：
+/// 截图巡演要靠它在锁屏 / 灵动岛出画面（用户要求「和之前一样用 GitHub 出证据」）。
+/// 真机上两者行为一致。
+private let aiosLiveActivityEnabled = true
+
 public class AiosSharedModule: Module {
   private var appGroup: String {
     var id = Bundle.main.bundleIdentifier ?? ""
@@ -96,13 +101,13 @@ public class AiosSharedModule: Module {
     /// Live Activity：把已经算好的 strip 结论推到锁屏 / 灵动岛。
     /// 这里只做「启动或更新」，真正的更新在后台 Task 里跑，JS 侧永不等待原生。
     Function("syncLiveActivity") { (json: String) in
-      guard aiosDevicePublishEnabled else { return true }
+      guard aiosLiveActivityEnabled else { return true }
       if #available(iOS 16.2, *) { PourCureLiveBridge.sync(json: json) }
       return true
     }
 
     Function("endLiveActivity") {
-      guard aiosDevicePublishEnabled else { return true }
+      guard aiosLiveActivityEnabled else { return true }
       if #available(iOS 16.2, *) { PourCureLiveBridge.end() }
       return true
     }
@@ -110,8 +115,8 @@ public class AiosSharedModule: Module {
 }
 
 #if canImport(ActivityKit)
-/// 只在有真实容器、真实宿主（真机 / iOS 16.2+）时才会被走到；
-/// 模拟器里 `aiosDevicePublishEnabled` 为 false，调用方直接短路，避免截图巡演被灵动岛干扰。
+/// 只依赖 ActivityKit（不需要 App Group 容器），模拟器与真机都能走到：iosLiveActivityEnabled 恒为 true。
+/// 内部先用 `ActivityAuthorizationInfo().areActivitiesEnabled` 兜底，用户关掉实时活动时静默退出。
 @available(iOS 16.2, *)
 private enum PourCureLiveBridge {
   static func sync(json: String) {
