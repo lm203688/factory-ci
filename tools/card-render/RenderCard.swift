@@ -106,17 +106,4 @@ struct RenderCard {
       print("FAIL \(name): \(error)")
     }
   }
-
-    guard let data = rep.representation(using: .png, properties: [:]) else {
-      print("FAIL \(name): png encode failed")
-      return
-    }
-    let path = (outDir as NSString).appendingPathComponent(name)
-    do {
-      try data.write(to: URL(fileURLWithPath: path))
-      print("OK \(name) \(rep.pixelsWide)x\(rep.pixelsHigh) \(data.count)B")
-    } catch {
-      print("FAIL \(name): \(error)")
-    }
-  }
 }
