@@ -1,0 +1,52 @@
+name: ios-typecheck
+
+# 秒级 iOS 侧类型闸门：只对 widget 扩展的 Swift 源码跑 swiftc -typecheck，
+# 不跑 expo prebuild / pod install / xcodebuild。
+# 为什么要有这条：build.yml 的 compile 跑在 macos-15 池，今天多次排十几分钟还被取消；
+# 只改了几个 Swift 文件时没必要等全套。macos-26 上通常几十秒出结果。
+# 覆盖：ActivityAttributes + LiveActivity + Widget 三个文件，SDK = iphonesimulator。
+# 不覆盖：expo prebuild 生成的工程、pod 依赖、签名 —— 那是 build.yml 的事。
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "app slug under apps/"
+        required: false
+        default: "pourcure"
+      runs_on:
+        description: "runner label"
+        required: false
+        default: "macos-26"
+      ios_target:
+        description: "swiftc -target (带 simulator SDK 后缀)"
+        required: false
+        default: "arm64-apple-ios17.0-simulator"
+
+jobs:
+  typecheck:
+    runs-on: ${{ github.event.inputs.runs_on || 'macos-26' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          for app in $(ls -d /Applications/Xcode*.app 2>/dev/null | sort -Vr); do
+            [ -d "$app/Contents/Developer" ] && { sudo xcode-select -s "$app/Contents/Developer"; break; }
+          done
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+
+      - name: swiftc -typecheck (iphonesimulator)
+        run: |
+          set -euo pipefail
+          SLUG="${{ github.event.inputs.slug || 'pourcure' }}"
+          TGT="${{ github.event.inputs.ios_target || 'arm64-apple-ios17.0-simulator' }}"
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          FILES=$(ls apps/$SLUG/modules/aios-shared/ios/*ActivityAttributes.swift apps/$SLUG/targets/widget/*.swift)
+          echo "slug=$SLUG target=$TGT sdk=$SDK"
+          echo "$FILES"
+          xcrun swiftc -typecheck -sdk "$SDK" -target "$TGT" $FILES
+          echo "TYPECHECK OK"
