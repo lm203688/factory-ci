@@ -1,7 +1,10 @@
 import SwiftUI
 import WidgetKit
 
-#if canImport(ActivityKit)
+// 注意：macOS 26 SDK 里 ActivityKit 也能 import（canImport 为真），而 DynamicIsland /
+// ActivityViewContext 那一套在 macOS 上编不过。所以这里必须用 `os(iOS)` 兜住，
+// 不能只靠 canImport —— 否则 tools/card-render 在 macOS 上编同一份源码会直接报错。
+#if os(iOS) && canImport(ActivityKit)
 import ActivityKit
 #endif
 
@@ -59,7 +62,7 @@ struct PourCardContent: View {
   }
 }
 
-#if canImport(ActivityKit)
+#if os(iOS) && canImport(ActivityKit)
 
 // Live Activity：浇筑期间挂在锁屏 / 灵动岛上的「拆模倒计时」。
 // 数据由主 App 通过 AiosShared 的 syncLiveActivity 推进来，这里只做展示。
