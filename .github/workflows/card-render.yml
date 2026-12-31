@@ -20,7 +20,7 @@ on:
 
 jobs:
   render:
-    runs-on: ${{ github.event.inputs.runs_on || 'macos-15' }}
+    runs-on: ${{ github.event.inputs.runs_on || 'macos-26' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
