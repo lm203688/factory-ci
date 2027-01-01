@@ -1,0 +1,26 @@
+{
+  "name": "SprayRate",
+  "slug": "sprayrate",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "sprayrate",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.sprayrate",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Used only to read the nozzle code and pressure stamped on a spray tip you photograph. Text is recognised on device and never uploaded.",
+      "NSLocationWhenInUseUsageDescription": "Used only while the speedometer runs, to measure ground speed for the rate check. Coordinates stay on device and are never uploaded."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs",
+    "./plugins/withReleaseSigning.cjs"
+  ]
+}

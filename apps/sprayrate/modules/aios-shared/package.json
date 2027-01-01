@@ -1,0 +1,10 @@
+{
+  "name": "aios-shared",
+  "version": "1.0.0",
+  "description": "App Group bridge between the app, its widget and App Intents",
+  "main": "index.ts",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*"
+  }
+}
