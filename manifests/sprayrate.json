@@ -1,0 +1,206 @@
+{
+  "slug": "sprayrate",
+  "displayName": "SprayRate",
+  "bundleId": "com.lixing.sprayrate",
+  "category": "Utilities",
+  "designSystem": "dense",
+  "price": {
+    "usd": 4.99
+  },
+  "jobToBeDone": "田间打药前要回答「这套喷嘴跑这个车速、这个压力到底是几个 GPA、地速偏快了该把压力拧到多少、这一箱能喷几亩、喷掉一半以后要补多少水多少药、几种药往罐里按什么顺序倒」，而不是在田头拿量杯和计算器凑数字还把药量算错",
+  "targetUser": "自己动手打药的种植户、家庭农场与小型果园主、行作物打药机（60–90 ft 喷杆、200–400 gal 药箱）的操作手，以及需要按标签现场核准 GPA 的农技员",
+  "kernel": {
+    "id": "sprayrate/sprayrate",
+    "entry": "packages/kernel/sprayrate/src/sprayrate.js",
+    "test": "packages/kernel/sprayrate/test/sprayrate.test.js",
+    "cases": 57
+  },
+  "dataAsset": [
+    "ISO 10625 色标扁平扇形喷嘴表（01–06 共 8 支，40 psi 额定 GPM 0.10–0.60，3 bar 额定 L/min 0.39–2.37），并带色标（orange/green/yellow/violet/blue/red/brown/gray）方便现场对色认嘴",
+    "流量-压力平方根律（Q = Q_rated × √(P / P_rated)）与 30–60 psi 常规作业窗：由需要流量反算压力、由实际压力反算流量，两侧都按同一支额定点换算",
+    "GPA 三向互算：GPA = GPM × 5940 / (mph × spacing in)、反算所需单喷嘴 GPM、反算必须跑到的车速；地速偏离后给实际 GPA（GPA × planned / actual）与用压力拉回目标的补偿值（psi × (actual/planned)²）",
+    "公制孪生：L/ha = L/min × 600 / (km/h × spacing m)，以及 GPA ↔ L/ha（× 9.35395）双向换算，正面回应在位者「没有公制就扣一星」的差评",
+    "药箱三件套：一箱能喷几英亩（tank ÷ GPA）、整批地分几罐（前 n−1 满箱 + 末罐半箱）、从满箱喷掉 X 亩后加满要补多少水与每种药多少（补药量 = 用量 × 补水对应面积），并支持 fl oz/ac、fl oz/100 gal 两种用量口径同罐混用",
+    "按 W-A-L-E-S 加药顺序的剂型分组表（水质调节剂 → 干剂 WP/WDG/DF/SP/SG → 悬浮类 SC/OD/CS/F/ME → 乳油 EC → 可溶液剂 SL → 助剂 → 油类，共 15 个剂型代码），未知剂型排最后并出警，绝不塞进某个组",
+    "需要罐混小样（jar test）的判定规则：同罐 ≥3 个产品、乳油与干剂同罐、或命中已知拮抗类别（禾本科除草剂 × 阔叶除草剂 = 拮抗；草甘膦 × 阔叶类 = 须软水 + AMS 并先做小样）",
+    "6 个常见药剂的规划参考区间（草甘膦 41% SL、2,4-D amine 4L、阿特拉津 4L、烯草酮 2EC、AMS、COC）：只作罐容与补药估算的默认值，超出区间只提醒不拦截，界面必须写「以手上标签为准」"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes US VSI Spray Control（id 1531591443）",
+        "signal": "4.67 星 / 243 条评分 / 免费 —— 喷雾作业类目里评论基数最大的在位者，但它绑定自家控制器硬件（评论在问比例阀开度与卷管按钮位置），不是纯计算的校准工具",
+        "date": "2027-01-01"
+      },
+      {
+        "source": "iTunes US Tank Mix Calculator（id 464313025）与 Mix Tank – Tank Mixing Order（id 417355581，Precision Laboratories）",
+        "signal": "24 条评分 3.29 星 / 19 条评分 2.37 星；两款专做混配的计算器口碑都压在 3.3 星以下，且最新评论停在 2022 年，说明这条细分长期没人认真维护",
+        "date": "2027-01-01"
+      },
+      {
+        "source": "iTunes US 搜索 sprayer calibration / spray rate（entity=software，各 40+ 条）",
+        "signal": "2025–2026 年新上架的同题 App 密集出现：Sprayer Calibration & Tank Mix（6840883657）、Boomcal（6846519970）、Sprayer Calibration: Boom Mix（6851384323）、Sprayer Calibration Pocket（6777736153，$4.99）、Fieldmix（6836542361）、MixClarity（6803204409）、SprayMix（6744618752），绝大多数 0 评分——需求在被持续补位，且有人已经开价 $4.99",
+        "date": "2027-01-01"
+      },
+      {
+        "source": "iTunes US Spraybook: Spray Record Diary（id 6501974719）",
+        "signal": "4.44 星 / 25 条评分 / 免费 —— 喷洒记录（Spraybook）与喷洒计算是两拨人在做，5 星评论说它「每天做喷洒记录」，没有任何 GPA 或混配计算，记录与计算割裂",
+        "date": "2027-01-01"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "App does not account of the space dry chemicals take up in a tank mix resulting in an incorrect carrier amount.",
+        "source": "Tank Mix Calculator（id 464313025）1 星评论「Farm manager/ operator」（iTunes US，2027-01-01 抓取）"
+      },
+      {
+        "quote": "This app is a great and potentially useful. However, it is not handy for growers who use the metric system for measuring chemicals and land area. Currently I would rate it at three stars. With an option for metric it could be a five star app in the future.",
+        "source": "Tank Mix Calculator（id 464313025）3 星评论「Good app」（iTunes US，2027-01-01 抓取）"
+      },
+      {
+        "quote": "Tank mix calculator: App used to be great. I can not get any labels even if the Wi-Fi is working. Please fix issues. I have an I phone 8.",
+        "source": "Tank Mix Calculator（id 464313025）2 星评论「Tank mix calculator」（iTunes US，2027-01-01 抓取）"
+      },
+      {
+        "quote": "Bs you have to subscribe and pay 9$ a month or when you exit out it will not save the ground you have worked so not recommend this app at all!!",
+        "source": "Farm Sprayer GPS（id 1046316901，1.78 星）1 星评论「Don’t buy」（iTunes US，2027-01-01 抓取）"
+      },
+      {
+        "quote": "My app won’t let me locate myself. / I can’t log into this app. It won’t let me accept the disclaimer.",
+        "source": "Bayer Spray（id 1186046518，3.78 星）1 星评论「Location Disabled」「Login」（iTunes US，2027-01-01 抓取）"
+      }
+    ],
+    "competitorGap": "在位者被三条硬缺口分开：①口碑最好的 VSI Spray Control（243 评 4.67 星）是控制器硬件配套 App，只服务买他家硬件的人，不是通用校准计算器；②专做混配的两款（Tank Mix Calculator 3.29 星、Mix Tank 2.37 星）最新评论停在 2022 年，且 1 星原话点名「干剂占掉的体积没算，载液量算错」、3 星原话点名「没有公制就是三星」，2 星原话点名「离线拿不到标签数据」；③喷洒记录类（Spraybook）只记不算，导航类（Farm Sprayer GPS 1.78 星）月付订阅还丢数据。SprayRate 只做「打药前这一箱怎么配、这一趟怎么跑」这一段：输入喷嘴/压力/车速/行距直接出 GPA 与 L/ha，反算要跑的转速与要拧到的压力，按 ISO 色标选喷嘴，按 WALES 顺序列投料单，算清一箱几亩、补药补多少水，全程离线、无账号、无后端、$4.99 买断，不做导航、不做喷洒记录、不做硬件控制、不卖订阅。",
+    "priceBenchmark": [
+      {
+        "app": "VSI Spray Control（id 1531591443）",
+        "price": "免费（绑定 VSI 控制器硬件）",
+        "note": "243 条评分 / 4.67 星，是类目里评论最多的，但只服务其硬件用户"
+      },
+      {
+        "app": "Tank Mix Calculator（id 464313025）",
+        "price": "免费",
+        "note": "24 条评分 / 3.29 星，差评点名干剂体积未计入、无公制、离线打不开标签"
+      },
+      {
+        "app": "Mix Tank – Tank Mixing Order（id 417355581）",
+        "price": "免费",
+        "note": "19 条评分 / 2.37 星，专做混配顺序却口碑最低"
+      },
+      {
+        "app": "Sprayer Calibration Pocket（id 6777736153）",
+        "price": "$4.99 买断",
+        "note": "2025 新上架 0 评分，证明这个细分有人愿意开买断价"
+      },
+      {
+        "app": "Farm Sprayer GPS（id 1046316901）",
+        "price": "$9.99 + 月付订阅",
+        "note": "23 条评分 / 1.78 星，订阅与丢数据是 1 星主因——反面教材"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2027-01-01",
+    "exactHits": 0,
+    "nearHits": [
+      "Spray Rates（id 1593815945，0 条评分，Utilities）",
+      "SpraySelect（id 520882606，Spraying Systems Co.，10 条评分 5 星）",
+      "Sprayer Calibration Pocket（id 6777736153，$4.99，0 条评分）",
+      "Boomcal: Sprayer Calibration（id 6846519970，0 条评分）",
+      "Sprayer Calibration & Tank Mix（id 6840883657，0 条评分）",
+      "VSI Spray Control（id 1531591443，243 条评分 4.67 星）"
+    ],
+    "note": "SprayRate 在 iTunes US 精确同名 0 条（搜索前 10 全是 Spray 开头但不含 SprayRate 的无关或近似款）。上架时 ASC 展示名若被占，按 SlingLoad 先例只改展示名与副标题（如 SprayRate: Field Calibration），bundleId / slug / 存储键一律不动。文案不得出现 VSI、Bayer、Precision Laboratories、Spraying Systems 等竞品名，不得暗示与任何农药或喷嘴厂商关联"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "GpaForNozzleIntent",
+        "parameters": [
+          "nozzleKey",
+          "psi",
+          "spacingIn",
+          "mph"
+        ],
+        "utterance": "what gpa am i putting out with red tips at forty psi on twenty inch spacing at eight miles an hour"
+      },
+      {
+        "name": "SpeedForRateIntent",
+        "parameters": [
+          "targetGpa",
+          "nozzleKey",
+          "spacingIn"
+        ],
+        "utterance": "how fast do i need to drive for fifteen gallons per acre with brown tips on twenty inch spacing"
+      },
+      {
+        "name": "TankCoverageIntent",
+        "parameters": [
+          "tankGal",
+          "targetGpa",
+          "acresToSpray"
+        ],
+        "utterance": "how many acres will my two hundred gallon tank cover at twenty gallons per acre"
+      },
+      {
+        "name": "MixOrderIntent",
+        "parameters": [
+          "products",
+          "jarTest"
+        ],
+        "utterance": "what order do i add my ams, glyphosate and crop oil to the tank"
+      }
+    ],
+    "entities": [
+      "NozzleEntity",
+      "SprayMixEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核已算出的结果改写成一句现场话：GPA、实际地速对应的真实 GPA、要拧到的压力、一箱几亩、补多少水多少药、投料顺序与 jar test 提示（例如「8 mph 实际跑了 9.2，GPA 只有 17.4，想回到 20 得把压力从 40 拧到 52.9」）；禁止模型自行选喷嘴、改压力值、改药量或生成任何用药建议，一切数字只读内核输出",
+    "surfaces": [
+      "Widget：当前处方 GPA 与一箱可喷英亩数（不打开 App 也有数）",
+      "控制中心控件：一键回到喷雾校准页并复用上次喷嘴与间距",
+      "分享面板：把 GPA、车速、压力、投料顺序与补药量发给同车的人",
+      "Siri/Shortcuts：报喷嘴色标与压力，直接得 GPA 或该跑的车速",
+      "Spotlight：按喷嘴色标与药剂名检索最近一次混配"
+    ]
+  },
+  "hardware": [
+    {
+      "name": "location",
+      "fallback": "定位权限被拒或 GPS 信号差（树下、棚边）时，退回手动输入车速或秒表测距（输入英尺与秒数同算法换算 mph），GPA 与压力补偿结果完全一致"
+    },
+    {
+      "name": "motion",
+      "fallback": "无气压计/动作传感器或权限被拒时，压力与车速一律手动输入，内核不依赖任何传感器读数"
+    },
+    {
+      "name": "camera",
+      "fallback": "相机权限被拒或旧机型无相机时，退回手动从 ISO 喷嘴色标表与药剂库选，结果不变"
+    },
+    {
+      "name": "vision",
+      "fallback": "OCR 不可用（标签反光、模糊、无相机）时，手动输入用量数字；OCR 识别出的数字一律进确认框，用户不点确认不写进罐"
+    }
+  ],
+  "redLines": {
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "noAds": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "sameness": "与已上架款不同动作链：本款输入是「喷嘴额定流量 + 压力 + 行距 + 车速 + 药箱容积 + 药剂用量与剂型」，输出是 GPA / L/ha、该拧到的压力或该跑的车速、一箱几亩、补药补水量、投料顺序与 jar test 提示。不是机加工切削参数（ChipMath）、不是焊接热输入（ArcInput）、不是轮胎滚动半径（RollRadius）、不是混凝土或场地材料（SiteMath）、不是板材排版（KerfSheet）、不是绕管弯曲（ConduitMath）、不是水井泵扬程（WellHead）、不是泳池循环（PoolCycle）；与园林洒水或滴灌类无关，本款只做牵引/自走喷杆的田间喷雾校准。",
+    "duplicatesCheckedAgainst": [
+      "chipmath",
+      "arcinput",
+      "rollradius",
+      "sitemath",
+      "kerfsheet",
+      "conduitmath",
+      "wellhead",
+      "poolcycle"
+    ]
+  }
+}
