@@ -333,7 +333,7 @@ export default function App() {
     (async () => {
       try {
         await publishResult({
-          title: 'SprayRate',
+          title: 'SprayMath',
           value: `${fmt(draft.gpa, 1)} GPA · ${nozzle.color} @ ${fmt(psiIn, 0)} psi`,
         });
       } catch (e) {
@@ -382,7 +382,7 @@ export default function App() {
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
-        <Text style={styles.title}>SprayRate</Text>
+        <Text style={styles.title}>SprayMath</Text>
         <Text style={styles.sub}>GPA, nozzle choice and tank mix — before the pump runs</Text>
       </View>
 
