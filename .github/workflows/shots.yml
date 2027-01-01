@@ -90,11 +90,7 @@ jobs:
           # 传给 simctl 就成了非法设备。取整行后用 python 去掉尾部 " (UDID) (状态)"
           # （sed 的间隔语法在 BSD/GNU 下不通用，别再折腾 sed）。
           devname() {
-            printf '%s\n' "$DEVLIST" | grep -F "$1" | head -1 | python3 -c "
-import sys, re
-s = sys.stdin.read().strip()
-print(re.sub(r'\s*\([0-9A-F-]{36}\).*$', '', s))
-"
+            printf '%s\n' "$DEVLIST" | grep -F "$1" | head -1 | python3 -c 'import sys,re; s=sys.stdin.read().strip(); print(re.sub(r"\s*\([0-9A-F-]{36}\).*$", "", s))'
           }
           DEV=$(devname "$ASKED")
           if [ -z "$DEV" ]; then
