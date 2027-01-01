@@ -14,7 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as S from './src/sprayrate.js';
 import { getTokens } from './src/shell/tokens.js';
 import { publishResult, takePending } from './src/aios.js';
-import { setSpotlightJson } from '../modules/aios-shared';
+import { setSpotlightJson } from './modules/aios-shared';
 
 const T = getTokens('dense');
 const STORE_KEY = 'sprayrate:v1';
