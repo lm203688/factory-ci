@@ -87,21 +87,28 @@ jobs:
           DEVLIST=$(xcrun simctl list devices available || true)
           ASKED="${{ github.event.inputs.device }}"
           # 按名字匹配时不能用 grep -o：那会把整行截成匹配到的子串（"iPad Pro"），
-          # 传给 simctl 就成了非法设备。统一取整行再去掉前导空白与尾部 " (UDID) (状态)"。
-          NORM='s/^[[:space:]]*//; s/[[:space:]]+$//; s/ \([0-9A-F-]\{36\}\) \([^()]*\)$//'
-          DEV=$(printf '%s\n' "$DEVLIST" | grep -F "$ASKED" | head -1 | sed -E "$NORM" || true)
+          # 传给 simctl 就成了非法设备。取整行后用 python 去掉尾部 " (UDID) (状态)"
+          # （sed 的间隔语法在 BSD/GNU 下不通用，别再折腾 sed）。
+          devname() {
+            printf '%s\n' "$DEVLIST" | grep -F "$1" | head -1 | python3 -c "
+import sys, re
+s = sys.stdin.read().strip()
+print(re.sub(r'\s*\([0-9A-F-]{36}\).*$', '', s))
+"
+          }
+          DEV=$(devname "$ASKED")
           if [ -z "$DEV" ]; then
             echo "asked for: $ASKED; not present on this runner, falling back inside the same device family"
             case "$ASKED" in
               iPhone*)
                 # 6.7"/6.9" 竖版槽要求 1290×2796 或 1320×2868；只在这些机型里挑，绝不回落到 iPad
                 for cand in 'iPhone 18 Pro Max' 'iPhone 17 Pro Max' 'iPhone 16 Pro Max' 'iPhone 16 Plus' 'iPhone 15 Pro Max' 'iPhone 15 Plus'; do
-                  if [ -z "$DEV" ]; then DEV=$(printf '%s\n' "$DEVLIST" | grep -F "$cand" | head -1 | sed -E "$NORM" || true); fi
+                  if [ -z "$DEV" ]; then DEV=$(devname "$cand"); fi
                 done
                 ;;
               iPad*)
                 for cand in 'iPad Pro 13-inch (M5)' 'iPad Pro 13-inch (M4)' 'iPad Pro 11-inch (M5)' 'iPad Air 13-inch (M4)' 'iPad Pro 12.9-inch (6th generation)' 'iPad Air 13-inch (M2)' 'iPad Pro 11-inch (M4)'; do
-                  if [ -z "$DEV" ]; then DEV=$(printf '%s\n' "$DEVLIST" | grep -F "$cand" | head -1 | sed -E "$NORM" || true); fi
+                  if [ -z "$DEV" ]; then DEV=$(devname "$cand"); fi
                 done
                 ;;
             esac
@@ -181,3 +188,4 @@ jobs:
             ${{ runner.temp }}/crash/*.ips
           if-no-files-found: warn
           retention-days: 7
+
