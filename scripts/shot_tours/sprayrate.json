@@ -1,0 +1,19 @@
+{
+  "tabs": ["nozzle", "tank", "mix"],
+  "seed": {
+    "setNozzleKey": "04",
+    "setPsi": "42",
+    "setSpacing": "20",
+    "setMph": "9",
+    "setTargetGpa": "15",
+    "setBoomFt": "60",
+    "setTankGal": "300",
+    "setAcres": "40",
+    "setAcresSprayed": "11",
+    "setMix": [
+      { "key": "m1", "productId": "ams-spray-grade", "rate": "12", "unit": "lb/100gal" },
+      { "key": "m2", "productId": "glyphosate-41sl", "rate": "48", "unit": "floz/ac" },
+      { "key": "m3", "productId": "coc-adjuvant", "rate": "96", "unit": "floz/100gal" }
+    ]
+  }
+}

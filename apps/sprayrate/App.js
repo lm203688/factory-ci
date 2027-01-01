@@ -501,13 +501,19 @@ export default function App() {
                 <StatRow k="Tanks for the job" v={tankCalc.tanks != null ? `${tankCalc.tanks}` : '—'} />
                 <StatRow
                   k="Split"
-                  v={tankCalc.split ? `${tankCalc.split.fullTanks} full + ${fmt(tankCalc.split.lastWaterGal, 0)} gal` : '—'}
+                  v={
+                    tankCalc.split
+                      ? tankCalc.split.fullTanks > 0
+                        ? `${tankCalc.split.fullTanks} full + ${fmt(tankCalc.split.lastWaterGal, 0)} gal`
+                        : `${fmt(tankCalc.split.lastWaterGal, 0)} gal in one load`
+                      : '—'
+                  }
                   note={tankCalc.split ? `last load covers ${fmt(tankCalc.split.lastAcres, 1)} ac · ${fmt(tankCalc.split.totalWaterGal, 0)} gal total` : null}
                 />
               </View>
             </Section>
 
-            <Section title="Load sheet (full tank)">
+            <Section title="Load sheet for these acres">
               {tankCalc.error ? <Text style={styles.error}>{tankCalc.error}</Text> : null}
               {tankCalc.full ? (
                 <>
@@ -556,18 +562,18 @@ export default function App() {
                 const lib = S.productById(m.productId);
                 return (
                   <View key={m.key} style={styles.mixRow}>
-                    <Text style={styles.mixName}>{lib ? lib.name : '—'}</Text>
-                    <Text style={styles.mixForm}>{lib ? S.FORM_LABELS[lib.form] : ''}</Text>
-                    <View style={styles.twoCol}>
-                      <Field label="Rate" value={m.rate} onChange={(v) => setMixRow(idx, 'rate', v)} suffix={m.unit} />
-                      {lib ? (
-                        <Text style={styles.footnote}>{`planning range ${lib.rate.min}–${lib.rate.max} ${lib.rate.unit}`}</Text>
+                    <View style={styles.mixHead}>
+                      <Text style={styles.mixName}>{lib ? lib.name : '—'}</Text>
+                      {mix.length > 1 ? (
+                        <TouchableOpacity onPress={() => removeMixRow(idx)}>
+                          <Text style={styles.remove}>remove</Text>
+                        </TouchableOpacity>
                       ) : null}
                     </View>
-                    {mix.length > 1 ? (
-                      <TouchableOpacity onPress={() => removeMixRow(idx)}>
-                        <Text style={styles.remove}>remove</Text>
-                      </TouchableOpacity>
+                    <Text style={styles.mixForm}>{lib ? S.FORM_LABELS[lib.form] : ''}</Text>
+                    <Field label="Rate" value={m.rate} onChange={(v) => setMixRow(idx, 'rate', v)} suffix={m.unit} />
+                    {lib ? (
+                      <Text style={styles.footnote}>{`planning range ${lib.rate.min}–${lib.rate.max} ${lib.rate.unit}`}</Text>
                     ) : null}
                   </View>
                 );
@@ -718,6 +724,7 @@ const styles = StyleSheet.create({
   statVal: { color: T.color.text, fontSize: T.type.body, fontWeight: '600' },
   statNote: { color: T.color.muted, fontSize: T.type.label },
   mixRow: { gap: 6, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: T.color.border },
+  mixHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   mixName: { color: T.color.text, fontSize: T.type.body, fontWeight: '700' },
   mixForm: { color: T.color.accent, fontSize: T.type.label },
   remove: { color: T.color.danger, fontSize: T.type.label },
