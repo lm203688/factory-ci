@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.sprayrate",
-    "buildNumber": "1",
+    "buildNumber": "2",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSCameraUsageDescription": "Used only to read the nozzle code and pressure stamped on a spray tip you photograph. Text is recognised on device and never uploaded.",
