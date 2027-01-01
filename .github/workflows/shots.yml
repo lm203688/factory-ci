@@ -88,7 +88,7 @@ jobs:
           ASKED="${{ github.event.inputs.device }}"
           # 按名字匹配时不能用 grep -o：那会把整行截成匹配到的子串（"iPad Pro"），
           # 传给 simctl 就成了非法设备。统一取整行再去掉前导空白与尾部 " (UDID) (状态)"。
-          NORM='s/^[[:space:]]*//; s/ \([0-9A-F-]\{36\}\) ([^()]*)$//'
+          NORM='s/^[[:space:]]*//; s/[[:space:]]+$//; s/ \([0-9A-F-]\{36\}\) \([^()]*\)$//'
           DEV=$(printf '%s\n' "$DEVLIST" | grep -F "$ASKED" | head -1 | sed -E "$NORM" || true)
           if [ -z "$DEV" ]; then
             echo "asked for: $ASKED; not present on this runner, falling back inside the same device family"
