@@ -107,47 +107,85 @@ function Stat({ k, v, note, tone }) {
   );
 }
 
-// 首屏专有图形：深度-时间剖面 + 免减压包络线。底边＝计划底时，包络线右侧即减压区。
+// 一段斜线：RN 无 SVG，用旋转的细长 View 近似，位置取两点中点避免依赖 transformOrigin
+function LineSeg({ x1, y1, x2, y2, width = 3, color }) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: (x1 + x2) / 2 - len / 2,
+        top: (y1 + y2) / 2 - width / 2,
+        width: Math.max(1, len),
+        height: width,
+        borderRadius: width / 2,
+        backgroundColor: color,
+        transform: [{ rotateZ: `${ang}deg` }],
+      }}
+    />
+  );
+}
+
+// 首屏专有图形：深度-时间剖面 + 免减压线。下降 2 min → 底部停留 → 上升 3 min；
+// 免减压线右侧与底部停留区围成的矩形＝越限时段（越限才染红）。
 function ProfilePlot({ depthM, minutes, ndlMinutes, decoRequired }) {
-  const maxDepth = Math.max(10, depthM * 1.25);
-  const totalT = Math.max(minutes, Number.isFinite(ndlMinutes) ? ndlMinutes : minutes) * 1.15 + 4;
-  const yFor = (d) => (Math.min(d, maxDepth) / maxDepth) * (PLOT_H - 26) + 6;
+  const padTop = 16;
+  const padBottom = 16;
+  const axisH = PLOT_H - padTop - padBottom;
+  const maxDepth = Math.max(10, Math.ceil(depthM / 5) * 5 + 5);
+  const ndl = Number.isFinite(ndlMinutes) ? ndlMinutes : null;
+  const descentMin = 2;
+  const ascentMin = 3;
+  const totalT = (Math.max(minutes, ndl || minutes) + descentMin + ascentMin) * 1.04;
+  const yFor = (d) => padTop + (Math.min(d, maxDepth) / maxDepth) * axisH;
   const xFor = (t) => (Math.min(t, totalT) / totalT) * PLOT_W;
-  const yBottom = yFor(depthM);
-  const xBottom = xFor(minutes);
-  const xNdl = Number.isFinite(ndlMinutes) ? xFor(ndlMinutes) : PLOT_W;
-  const ascentSteps = 8;
+
+  const yS = yFor(0);
+  const yB = yFor(depthM);
+  const xD = xFor(descentMin);
+  const xB = xFor(descentMin + minutes);
+  const xA = xFor(descentMin + minutes + ascentMin);
+  const xN = ndl == null ? null : xFor(descentMin + ndl);
+  const mid = Math.round(maxDepth / 10) * 5;
+
   return (
     <View style={styles.plotWrap}>
       <View style={styles.plot}>
-        <View style={[styles.plotSurface, { top: 5, width: PLOT_W }]} />
-        {decoRequired ? (
+        {[0, mid, maxDepth].map((d) => (
+          <React.Fragment key={`grid-${d}`}>
+            <View style={[styles.plotGrid, { top: yFor(d), width: PLOT_W }]} />
+            <Text style={[styles.plotGridLabel, { top: yFor(d) - 7 }]}>{fmt(d, 0)}</Text>
+          </React.Fragment>
+        ))}
+
+        {decoRequired && xN != null ? (
           <View
             style={[
               styles.plotDanger,
-              { left: xNdl, width: Math.max(4, PLOT_W - xNdl), top: 6, height: PLOT_H - 32 },
+              { left: xN, width: Math.max(2, Math.min(xB, PLOT_W) - xN), top: yS, height: Math.max(2, yB - yS) },
             ]}
           />
         ) : null}
-        <View style={[styles.plotNdl, { left: xNdl, top: 6, height: PLOT_H - 32 }]} />
-        <View style={[styles.plotDescent, { left: 0, top: yFor(0), height: Math.max(2, yBottom - yFor(0)) }]} />
-        <View style={[styles.plotBottom, { left: 2, top: yBottom, width: Math.max(6, xBottom - 2) }]} />
-        {Array.from({ length: ascentSteps }).map((_, i) => {
-          const t0 = minutes + (i / ascentSteps) * 3;
-          const t1 = minutes + ((i + 1) / ascentSteps) * 3;
-          const d0 = depthM * (1 - i / ascentSteps);
-          return (
-            <View
-              key={`asc-${i}`}
-              style={[styles.plotAsc, { left: xFor(t0), top: yFor(d0), width: Math.max(3, xFor(t1) - xFor(t0)) }]}
-            />
-          );
-        })}
+
+        {xN != null ? (
+          <>
+            <View style={[styles.plotNdl, { left: xN, top: yS, height: axisH }]} />
+            <Text style={[styles.plotNdlLabel, { left: Math.max(0, Math.min(PLOT_W - 54, xN - 26)) }]}>NDL</Text>
+          </>
+        ) : null}
+
+        <LineSeg x1={0} y1={yS} x2={xD} y2={yB} color={T.color.accent} />
+        <LineSeg x1={xD} y1={yB} x2={xB} y2={yB} color={T.color.accent} />
+        <LineSeg x1={xB} y1={yB} x2={xA} y2={yS} color={T.color.accent} />
+        <View style={[styles.plotDot, { left: Math.min(PLOT_W - 7, xB) - 3, top: yB - 3 }]} />
       </View>
       <View style={styles.plotLegend}>
         <Text style={styles.plotLegendText}>surface</Text>
         <Text style={[styles.plotLegendText, decoRequired ? styles.danger : styles.ok]}>
-          {Number.isFinite(ndlMinutes) ? `NDL ${fmt(ndlMinutes)} min` : 'no limit'}
+          {ndl != null ? `NDL ${fmt(ndl)} min` : 'no limit'}
         </Text>
         <Text style={styles.plotLegendText}>{fmt(depthM, 0)} m</Text>
       </View>
@@ -180,8 +218,8 @@ function TissueBars({ ratios, halfTimes, controlling }) {
 
 export default function App() {
   const [tab, setTab] = useState('plan');
-  const [depth, setDepth] = useState('30');
-  const [minutes, setMinutes] = useState('20');
+  const [depth, setDepth] = useState('18');
+  const [minutes, setMinutes] = useState('30');
   const [gfKey, setGfKey] = useState('100/100');
   const [salt, setSalt] = useState(true);
   const [altitude, setAltitude] = useState('0');
@@ -646,12 +684,12 @@ const styles = StyleSheet.create({
   danger: { color: T.color.danger },
   plotWrap: { marginBottom: 6 },
   plot: { height: PLOT_H, width: PLOT_W, position: 'relative' },
-  plotSurface: { position: 'absolute', height: 1, backgroundColor: T.color.border, left: 0 },
-  plotDanger: { position: 'absolute', backgroundColor: 'rgba(255,107,107,0.16)' },
+  plotGrid: { position: 'absolute', left: 0, height: 1, backgroundColor: T.color.border, opacity: 0.55 },
+  plotGridLabel: { position: 'absolute', right: 0, color: T.color.muted, fontSize: 9 },
+  plotDanger: { position: 'absolute', backgroundColor: 'rgba(255,107,107,0.18)' },
   plotNdl: { position: 'absolute', width: 1, backgroundColor: T.color.danger },
-  plotDescent: { position: 'absolute', width: 2, backgroundColor: T.color.accent },
-  plotBottom: { position: 'absolute', height: 3, backgroundColor: T.color.accent },
-  plotAsc: { position: 'absolute', height: 2, backgroundColor: T.color.accent },
+  plotNdlLabel: { position: 'absolute', top: 0, width: 52, textAlign: 'center', color: T.color.danger, fontSize: 9, fontWeight: '700' },
+  plotDot: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: T.color.accent },
   plotLegend: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
   plotLegendText: { color: T.color.muted, fontSize: T.type.label },
   tissueRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
@@ -700,3 +738,4 @@ const styles = StyleSheet.create({
   logValue: { color: T.color.text, fontSize: T.type.body, fontWeight: '700' },
   disclaimer: { color: T.color.muted, fontSize: T.type.label, lineHeight: 17, marginTop: 4 },
 });
+

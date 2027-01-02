@@ -1,8 +1,8 @@
 {
   "tabs": ["plan", "tissues", "log"],
   "seed": {
-    "setDepth": "30",
-    "setMinutes": "20",
+    "setDepth": "18",
+    "setMinutes": "30",
     "setGfKey": "100/100",
     "setSalt": true,
     "setAltitude": "0",
