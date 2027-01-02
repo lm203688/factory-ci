@@ -340,6 +340,6 @@ export function diveWarnings({ depthM, ndlMinutes, minutes, decoRequired, maxPpO
 /** 一句人读结论（先给判断再说原因，UI 首屏顶部那条） */
 export function ndlSentence({ depthM, ndlMinutes }) {
   if (!Number.isFinite(ndlMinutes)) return `At ${round(depthM, 1)} m there is no no-stop limit — you stay inside the M-value line indefinitely on air.`;
-  const m = Math.floor(ndlMinutes);
+  const m = Math.round(ndlMinutes);
   return `No-stop limit at ${round(depthM, 1)} m is ${m} min — past that you are in decompression, and a dive computer, not this plan, has to run the stops.`;
 }
