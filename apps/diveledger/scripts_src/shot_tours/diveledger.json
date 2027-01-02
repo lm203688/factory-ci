@@ -5,7 +5,6 @@
     "setMinutes": "30",
     "setGfKey": "100/100",
     "setSalt": true,
-    "setAltitude": "0",
-    "setSite": "Molasses Reef"
+    "setAltitude": "0"
   }
 }
