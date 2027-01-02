@@ -10,7 +10,7 @@
   "ios": {
     "supportsTablet": true,
     "bundleIdentifier": "com.lixing.diveledger",
-    "buildNumber": "1",
+    "buildNumber": "2",
     "infoPlist": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSCameraUsageDescription": "Used only to read the depth and time shown on your dive computer's screen so you can log the dive. Text is recognised on the device and never uploaded.",
