@@ -58,7 +58,7 @@ function Chip({ label, active, onPress }) {
   );
 }
 
-function Field({ label, value, onChange, suffix, hint }) {
+function Field({ label, value, onChange, suffix, hint, placeholder = '0', kb = 'decimal-pad', caps = 'none' }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -67,8 +67,9 @@ function Field({ label, value, onChange, suffix, hint }) {
           style={styles.input}
           value={value}
           onChangeText={onChange}
-          keyboardType="decimal-pad"
-          placeholder="0"
+          keyboardType={kb}
+          autoCapitalize={caps}
+          placeholder={placeholder}
           placeholderTextColor={T.color.muted}
         />
         {suffix ? <Text style={styles.suffix}>{suffix}</Text> : null}
@@ -544,7 +545,15 @@ export default function App() {
         {tab === 'log' ? (
           <>
             <Section title="Save this dive">
-              <Field label="Site" value={site} onChange={setSite} hint="Quarry, reef, wreck - whatever you call it" />
+              <Field
+                label="Site"
+                value={site}
+                onChange={setSite}
+                hint="Quarry, reef, wreck - whatever you call it"
+                placeholder="Molasses Reef"
+                kb="default"
+                caps="words"
+              />
               <TouchableOpacity
                 onPress={addDive}
                 style={[styles.primaryBtn, !plan ? styles.btnDisabled : null]}
