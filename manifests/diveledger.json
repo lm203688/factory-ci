@@ -3,7 +3,7 @@
   "displayName": "DiveLedger",
   "bundleId": "com.lixing.diveledger",
   "category": "Sports",
-  "designSystem": "dense",
+  "designSystem": "lite",
   "price": {
     "usd": 6.99
   },
@@ -115,26 +115,46 @@
     "intents": [
       {
         "name": "NdlForDepthIntent",
-        "parameters": ["depthM", "gfPreset", "salt"],
+        "parameters": [
+          "depthM",
+          "gfPreset",
+          "salt"
+        ],
         "utterance": "how long can i stay at thirty meters on air with a hundred hundred gf"
       },
       {
         "name": "ResidualNdlIntent",
-        "parameters": ["firstDepthM", "firstMinutes", "surfaceIntervalMin", "nextDepthM"],
+        "parameters": [
+          "firstDepthM",
+          "firstMinutes",
+          "surfaceIntervalMin",
+          "nextDepthM"
+        ],
         "utterance": "i did forty minutes at eighteen meters and sat out an hour how long do i have on the next dive"
       },
       {
         "name": "FlightCountdownIntent",
-        "parameters": ["divesToday", "decoDive"],
+        "parameters": [
+          "divesToday",
+          "decoDive"
+        ],
         "utterance": "when can i fly after two dives today"
       },
       {
         "name": "GasNeededIntent",
-        "parameters": ["sac", "avgDepthM", "minutes", "tankLitres"],
+        "parameters": [
+          "sac",
+          "avgDepthM",
+          "minutes",
+          "tankLitres"
+        ],
         "utterance": "how much air do i need for thirty minutes at fifteen metres"
       }
     ],
-    "entities": ["DivePlanEntity", "DiveSiteEntity"],
+    "entities": [
+      "DivePlanEntity",
+      "DiveSiteEntity"
+    ],
     "spotlight": true,
     "foundationModels": "只把内核已算出的结果改写成一句现场话（「30 m 的免减压上限是 16 分钟，你已经潜了 20 分钟，现在开始上升」），并解释为什么是这个组织在控；禁止模型自行改深度、改时间、改 GF、给停站方案、给「再多待两分钟没事」这类判断，也禁止生成任何医疗或治疗建议",
     "surfaces": [
@@ -168,7 +188,9 @@
     "noBackend": true,
     "noSubscription": true,
     "noAds": true,
-    "excludedTerritories": ["CHN"],
+    "excludedTerritories": [
+      "CHN"
+    ],
     "sameness": "与已上架款不是同一条动作链：本款输入是「深度 + 底时 + GF 预设 + 水面间隔 + 海拔 + 气瓶与耗气」，输出是免减压分钟、残余氮占掉多少、水面间隔要坐多久、飞行间隔小时、ppO2/MOD/EAD 与 SAC；不是潮汐时刻（TideMath）、不是水井泵扬程（WellHead）、不是泳池循环（PoolCycle）、不是田间喷雾 GPA（SprayMath）、不是航空配载（WeightBalance）、不是领航 E6B（PilotCalc）。并且本款只出免减压，绝不出减压停站表。",
     "duplicatesCheckedAgainst": [
       "tidemath",

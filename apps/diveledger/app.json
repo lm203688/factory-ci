@@ -1,0 +1,26 @@
+{
+  "name": "DiveLedger",
+  "slug": "diveledger",
+  "version": "1.0.0",
+  "orientation": "portrait",
+  "scheme": "diveledger",
+  "userInterfaceStyle": "dark",
+  "newArchEnabled": true,
+  "icon": "./assets/icon.png",
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.lixing.diveledger",
+    "buildNumber": "1",
+    "infoPlist": {
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Used only to read the depth and time shown on your dive computer's screen so you can log the dive. Text is recognised on the device and never uploaded.",
+      "NSLocationWhenInUseUsageDescription": "Used only to tag the dive site you are logging. Coordinates stay on this device and are never uploaded."
+    }
+  },
+  "plugins": [
+    "./plugins/withUIScene.cjs",
+    "./plugins/withAppIntents.cjs",
+    "./plugins/withManualSign.cjs",
+    "./plugins/withReleaseSigning.cjs"
+  ]
+}

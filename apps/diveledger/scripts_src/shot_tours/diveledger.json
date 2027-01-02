@@ -1,0 +1,11 @@
+{
+  "tabs": ["plan", "tissues", "log"],
+  "seed": {
+    "setDepth": "30",
+    "setMinutes": "20",
+    "setGfKey": "100/100",
+    "setSalt": true,
+    "setAltitude": "0",
+    "setSite": "Molasses Reef"
+  }
+}

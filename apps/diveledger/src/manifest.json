@@ -1,0 +1,205 @@
+{
+  "slug": "diveledger",
+  "displayName": "DiveLedger",
+  "bundleId": "com.lixing.diveledger",
+  "category": "Sports",
+  "designSystem": "lite",
+  "price": {
+    "usd": 6.99
+  },
+  "jobToBeDone": "下水前要回答「这一潜在这个深度还能待几分钟、上一潜留下的氮把我这潜砍掉多少、水面间隔要坐多久、今天第二潜还剩多少免减压时间、几小时后才能上飞机」，而不是翻纸表、猜、或者拿别人的潜水电脑看一眼就把数忘掉",
+  "targetUser": "每年 20–100 潜的休闲潜水员（度假型与周末型）、刚升 AOW 开始连着两天多潜次的人、以及带潜伴做岸潜/船潜计划并想同时留下潜次记录的潜水长",
+  "kernel": {
+    "id": "diveledger/diveledger",
+    "entry": "packages/kernel/diveledger/src/diveledger.js",
+    "test": "packages/kernel/diveledger/test/diveledger.test.js",
+    "cases": 54
+  },
+  "dataAsset": [
+    "Bühlmann ZHL-16C 氮气 16 组织全系数（半饱和 4–635 min、a 1.2599–0.2327、b 0.5050–0.9653），现场可复算，不引用任何机构的减压表数值",
+    "GF 预设阶梯 100/100、85/85、40/85、30/70，界面写明「GF 越小越保守」并在结果旁标出当前用的是哪一档",
+    "由内核生成的 NDL 参考表（10/12/15/18/20/25/30/35/40 m），海水 / 淡水 / 高海拔三个开关切换：30 m 海水 16.3 min、淡水 17.4 min、1500 m 高原湖 14.0 min",
+    "残余氮与重复潜水：RNT（同一深度被上一潜占掉的免减压分钟）、按目标 NDL 反解需要坐多久水面间隔（二分求解）、第二潜剩余 NDL",
+    "飞行间隔阶梯 12 / 18 / 24 h（单次免减压 / 多潜次或多日 / 有减压），并给出「为什么」一行（635 min 组织还没排干净）",
+    "气体侧：ppO2、MOD（空气 56 m、EAN32 33 m @1.4 bar）、EAD、SAC（L/min）与带 30% 保留的气量计划",
+    "潜次记录（用户自建、离线、可导出）：深度剖面点、平均深度、SAC、气瓶、水温、能见度、备注——计划与记录同一处"
+  ],
+  "marketEvidence": {
+    "demandSignals": [
+      {
+        "source": "iTunes US Baltic Deco Planner（id 304464483）",
+        "signal": "$18.99 买断、4.68 星 / 50 条评分 —— 细分里付费意愿最明确的一款，且是 2011 年上架的老应用仍在维护",
+        "date": "2027-01-02"
+      },
+      {
+        "source": "iTunes US V-Planner（id 301978860）",
+        "signal": "$48.99、4.25 星 / 8 条评分 —— 桌面级技潜计划器直接卖高价，说明这个人群愿意为计划付钱",
+        "date": "2027-01-02"
+      },
+      {
+        "source": "iTunes US Oceanic+ Scuba Diving Computer（id 1610517133）与 Garmin Dive",
+        "signal": "4.42 星 / 4853 条、4.83 星 / 861 条 —— 好评全在「配套自家潜水电脑」，说明大量潜水员日常用 App 处理潜水数据，但入口被硬件锁死",
+        "date": "2027-01-02"
+      },
+      {
+        "source": "iTunes US dive planner / decompression planner 检索（entity=software）",
+        "signal": "2025–2026 年新上架一批 0 评分同题款（Dive Kit 6753089545、Fathom、Decosoft、ScubaDen 6811002242、Nautilus DiveKit 6811002242），需求在被持续补位，但没人做到 10 条以上真实评价",
+        "date": "2027-01-02"
+      }
+    ],
+    "painPoints": [
+      {
+        "quote": "The perfect app for all your diving needs now if it only worked on the iPad and had a built in log book it would be perfect.",
+        "source": "V-Planner（id 301978860）4 星评论「Only thing missing is iPad Support」（iTunes US，2027-01-02 抓取）"
+      },
+      {
+        "quote": "This only plans one dive and has a small...",
+        "source": "V-Planner（id 301978860）1 星评论「Big letdown」（iTunes US，2027-01-02 抓取）"
+      },
+      {
+        "quote": "Lacks fresh water planning though.",
+        "source": "Baltic Deco Planner（id 304464483）4 星评论「Great app.」（iTunes US，2027-01-02 抓取）"
+      },
+      {
+        "quote": "Can't even create an account without an error. Useless app if you can't even log in.",
+        "source": "DiverLog+（id 1294460120）1 星评论「Constant errors and crash」（iTunes US，2027-01-02 抓取）"
+      },
+      {
+        "quote": "the registration user interface is archaic and glitchy",
+        "source": "DiverLog+（id 1294460120）1 星评论「Endless Frustration」（iTunes US，2027-01-02 抓取）"
+      }
+    ],
+    "competitorGap": "在位者分成互不相通的两条线：技潜计划器（Baltic $18.99 4.68 星、V-Planner $48.99）只算停站、界面是桌面软件思路，评论自己点名「只能算一潜」「缺淡水」「要是有内置 log book 就完美」；潜水电脑配套 App（Oceanic+ 4853 条、Garmin Dive）好评如潮但必须买硬件，且享受的是厂商生态不是计算；日志类最大样本 DiverLog+ 只有 2.51 星，1 星原话就是「连账号都建不出来」。DiveLedger 只做「下水前这四个数字 + 回来后一条记录」：这一潜还能待几分钟、上一潜占掉多少、水面间隔要多久、几小时能飞，全部离线、无账号、无后端、海水淡水高海拔都算、能连着算今天第 2/3 潜，$6.99 买断；**不出减压停站表、不替代潜水电脑、不做气体混合、不做硬件同步**。",
+    "priceBenchmark": [
+      {
+        "app": "Baltic Deco Planner（id 304464483）",
+        "price": "$18.99",
+        "note": "4.68 星 / 50 条，细分里口碑最好，但只做计划，缺淡水、不能连算"
+      },
+      {
+        "app": "V-Planner（id 301978860）",
+        "price": "$48.99",
+        "note": "4.25 星 / 8 条，桌面级技潜工具，1 星原话「只能算一潜」"
+      },
+      {
+        "app": "DiverLog+（id 1294460120）",
+        "price": "免费（要账号 + 云同步）",
+        "note": "2.51 星 / 111 条，1 星集中在登录失败与同步失败"
+      },
+      {
+        "app": "Baltic Deco Planner Lite（id 344421395）",
+        "price": "免费",
+        "note": "3.78 星 / 9 条，1 星原话「免费版基本没用」"
+      },
+      {
+        "app": "Dive Kit: Deco Planner & Tools（id 6753089545）",
+        "price": "免费",
+        "note": "4.5 星 / 4 条，2025 新上架，样本太少，说明这条线还没形成口碑"
+      }
+    ]
+  },
+  "nameCheck": {
+    "date": "2027-01-02",
+    "exactHits": 0,
+    "nearHits": [
+      "Dive+ World's Diving Community（id 1251506403，2596 条 4.73 星）",
+      "DiverLog+（id 1294460120，111 条 2.51 星）",
+      "DIVerOUT - Dive Computer（32 条 3.81 星）",
+      "Dive Log – DiveAtlas（id 6760617577，0 条）",
+      "Nautilus DiveKit: Dive Log（id 6811002242，0 条）",
+      "ScubaDen: Diving Log（0 条）"
+    ],
+    "note": "DiveLedger 在 iTunes US 精确同名 0 条。ASC 展示名若被占，按 SlingLoad/SprayMath 先例只改展示名与副标题（如 DiveLedger: NDL & Log），bundleId / slug / 存储键一律不动。文案不得出现 PADI、SSI、NAUI、DAN、Oceanic、Garmin、Baltic、V-Planner 等机构或竞品名，不得暗示与任何培训机构的减压表等价"
+  },
+  "aiSurfaces": {
+    "intents": [
+      {
+        "name": "NdlForDepthIntent",
+        "parameters": [
+          "depthM",
+          "gfPreset",
+          "salt"
+        ],
+        "utterance": "how long can i stay at thirty meters on air with a hundred hundred gf"
+      },
+      {
+        "name": "ResidualNdlIntent",
+        "parameters": [
+          "firstDepthM",
+          "firstMinutes",
+          "surfaceIntervalMin",
+          "nextDepthM"
+        ],
+        "utterance": "i did forty minutes at eighteen meters and sat out an hour how long do i have on the next dive"
+      },
+      {
+        "name": "FlightCountdownIntent",
+        "parameters": [
+          "divesToday",
+          "decoDive"
+        ],
+        "utterance": "when can i fly after two dives today"
+      },
+      {
+        "name": "GasNeededIntent",
+        "parameters": [
+          "sac",
+          "avgDepthM",
+          "minutes",
+          "tankLitres"
+        ],
+        "utterance": "how much air do i need for thirty minutes at fifteen metres"
+      }
+    ],
+    "entities": [
+      "DivePlanEntity",
+      "DiveSiteEntity"
+    ],
+    "spotlight": true,
+    "foundationModels": "只把内核已算出的结果改写成一句现场话（「30 m 的免减压上限是 16 分钟，你已经潜了 20 分钟，现在开始上升」），并解释为什么是这个组织在控；禁止模型自行改深度、改时间、改 GF、给停站方案、给「再多待两分钟没事」这类判断，也禁止生成任何医疗或治疗建议",
+    "surfaces": [
+      "Widget：今日 NDL 表 + 飞行倒计时（不打开 App 也有数）",
+      "控制中心控件：一键回到上次潜点重算",
+      "Live Activity：水面间隔倒计时，锁屏可见",
+      "分享面板：把这一潜的计划与 SAC 发给潜伴",
+      "Spotlight：按潜点名或深度检索历史潜次"
+    ]
+  },
+  "hardware": [
+    {
+      "name": "motion",
+      "fallback": "气压计不可用或权限被拒时，手动输入海拔，表面气压按国际标准大气换算，NDL 结果与自动读数一致"
+    },
+    {
+      "name": "camera",
+      "fallback": "相机权限被拒或旧机型无相机时，深度与时间手动输入，记录结果完全一致"
+    },
+    {
+      "name": "vision",
+      "fallback": "OCR 不可用（屏幕反光、潜水电脑字体异常、水下照片模糊）时手动输入数字；识别出的数字一律进确认框，不点确认不写入记录"
+    },
+    {
+      "name": "location",
+      "fallback": "定位被拒时手动填潜点名与水域类型，只影响记录里的坐标字段，不影响任何计算"
+    }
+  ],
+  "redLines": {
+    "noAccount": true,
+    "noBackend": true,
+    "noSubscription": true,
+    "noAds": true,
+    "excludedTerritories": [
+      "CHN"
+    ],
+    "sameness": "与已上架款不是同一条动作链：本款输入是「深度 + 底时 + GF 预设 + 水面间隔 + 海拔 + 气瓶与耗气」，输出是免减压分钟、残余氮占掉多少、水面间隔要坐多久、飞行间隔小时、ppO2/MOD/EAD 与 SAC；不是潮汐时刻（TideMath）、不是水井泵扬程（WellHead）、不是泳池循环（PoolCycle）、不是田间喷雾 GPA（SprayMath）、不是航空配载（WeightBalance）、不是领航 E6B（PilotCalc）。并且本款只出免减压，绝不出减压停站表。",
+    "duplicatesCheckedAgainst": [
+      "tidemath",
+      "wellhead",
+      "poolcycle",
+      "sprayrate",
+      "weightbalance",
+      "pilotcalc",
+      "kerfsheet"
+    ]
+  }
+}
